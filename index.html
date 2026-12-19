@@ -2,1912 +2,817 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#008069" />
-  <title>WhatsApp</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>WhatsApp - My Lifeline</title>
   <style>
-    /* Global Reset & Authentic Android WhatsApp Typography */
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --wa-green: #008069;
+      --wa-green-bright: #00a884;
+      --wa-bg: #ffffff;
+      --wa-surface: #f0f2f5;
+      --wa-border: #e9edef;
+      --wa-text: #111b21;
+      --wa-muted: #667781;
+      --wa-out: #1d4e68;
+      --wa-in: #ffffff;
     }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       width: 100%;
-      max-width: 100vw;
       height: 100%;
-      height: 100dvh;
       overflow: hidden;
-      background-color: #FFFFFF;
-      color: #111B21;
+      background: var(--wa-bg);
+      color: var(--wa-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
-
-    /* Two-Screen App Shell */
-    .screen {
-      display: none;
-      flex-direction: column;
-      width: 100%;
-      max-width: 100vw;
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
+    .app-shell {
       position: relative;
-      background: #FFFFFF;
-    }
-    .screen.active {
-      display: flex;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--wa-bg);
     }
 
-    /* Active Chat locked to viewport so header NEVER hides when keyboard opens */
-    #chat-screen.active {
-      position: fixed;
+    /* HOME SCREEN */
+    #home-screen {
+      position: absolute;
       inset: 0;
-      left: 0;
-      right: 0;
-      top: 0;
-      width: 100%;
-      max-width: 100vw;
-      height: 100vh;
-      height: 100dvh;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      z-index: 20;
+      background: var(--wa-bg);
+      z-index: 10;
     }
-
-    /* =========================================
-       SCREEN 1: HOME CHAT LIST (#home-screen)
-       ========================================= */
-    .wa-home-header {
-      background: #FFFFFF;
-      padding: 12px 14px 8px;
+    .home-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 12px 16px 8px;
+      background: var(--wa-bg);
       flex-shrink: 0;
     }
-    .wa-home-title {
+    .home-title {
       font-size: 24px;
       font-weight: 700;
-      color: #00A884;
+      color: var(--wa-green);
       letter-spacing: -0.3px;
     }
-    .wa-header-icons {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      color: #111B21;
-    }
+    .home-actions { display: flex; align-items: center; gap: 18px; color: var(--wa-text); }
     .icon-btn {
       background: none;
       border: none;
       color: inherit;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      flex-shrink: 0;
+      padding: 4px;
     }
-    .icon-btn:active {
-      background: rgba(0, 0, 0, 0.06);
+    .rupee-circle {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 1.8px solid currentColor; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
     }
+    .search-wrap { padding: 4px 14px 8px; flex-shrink: 0; }
+    .search-pill {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--wa-surface); border-radius: 24px;
+      padding: 9px 14px; color: var(--wa-muted); font-size: 14px;
+    }
+    .search-pill input {
+      border: none; background: transparent; outline: none;
+      width: 100%; font-size: 14px; color: var(--wa-text);
+    }
+    .chips-row {
+      display: flex; gap: 8px; padding: 2px 14px 10px;
+      overflow-x: auto; scrollbar-width: none; flex-shrink: 0;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      border: none; border-radius: 18px; padding: 6px 12px;
+      font-size: 13px; font-weight: 500; white-space: nowrap;
+      background: var(--wa-surface); color: var(--wa-muted); cursor: pointer;
+    }
+    .chip.active { background: #d9fdd3; color: #005c4b; font-weight: 600; }
 
-    .wa-search-wrap {
-      padding: 2px 14px 8px;
-      background: #FFFFFF;
-      flex-shrink: 0;
-    }
-    .wa-search-pill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #F0F2F5;
-      color: #54656F;
-      border-radius: 24px;
-      padding: 10px 14px;
-      font-size: 14.5px;
-    }
-
-    .wa-chips {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 2px 14px 10px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      background: #FFFFFF;
-      flex-shrink: 0;
-    }
-    .wa-chips::-webkit-scrollbar {
-      display: none;
-    }
-    .wa-chip {
-      padding: 6px 13px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      background: #F0F2F5;
-      color: #54656F;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .wa-chip.active {
-      background: #D9FDD3;
-      color: #005C4B;
-    }
-
-    .chat-list {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      background: #FFFFFF;
-      padding-bottom: 84px;
-      -webkit-overflow-scrolling: touch;
-    }
-
+    #chat-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 84px; }
     .chat-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      cursor: pointer;
-      width: 100%;
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 16px; cursor: pointer;
     }
-    .chat-row:active {
-      background: #F0F2F5;
+    .chat-row:active { background: #f5f6f6; }
+    .avatar {
+      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 15px; overflow: hidden;
+      background: #008069;
     }
-
-    /* Fixed 48x48px circular avatars */
-    .chat-avatar {
-      width: 48px;
-      height: 48px;
-      min-width: 48px;
-      max-width: 48px;
-      border-radius: 50%;
-      color: #FFFFFF;
-      font-weight: 700;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-    .chat-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .chat-info {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .chat-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .chat-name {
-      font-size: 15.5px;
-      font-weight: 600;
-      color: #111B21;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .chat-time {
-      font-size: 11.5px;
-      color: #667781;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .chat-time.unread {
-      color: #00A884;
-      font-weight: 600;
-    }
-    .chat-bottom {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .chat-preview {
-      flex: 1;
-      min-width: 0;
-      font-size: 13.5px;
-      color: #667781;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .muted-icon {
-      color: #8696A0;
-      display: inline-flex;
-      align-items: center;
-      flex-shrink: 0;
-    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .chat-meta { flex: 1; min-width: 0; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; }
+    .chat-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .chat-name { font-size: 15.5px; font-weight: 600; color: var(--wa-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-time { font-size: 11.5px; color: var(--wa-muted); flex-shrink: 0; }
+    .chat-time.unread { color: var(--wa-green-bright); font-weight: 600; }
+    .chat-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 3px; }
+    .chat-preview { font-size: 13.5px; color: var(--wa-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge-wrap { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .unread-badge {
-      background: #25D366;
-      color: #FFFFFF;
-      font-size: 11px;
-      font-weight: 700;
-      min-width: 20px;
-      height: 20px;
-      border-radius: 10px;
-      padding: 0 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      min-width: 20px; height: 20px; border-radius: 10px; padding: 0 6px;
+      background: #25d366; color: #fff; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .fab-btn {
+      position: fixed; right: 16px; bottom: 76px; width: 54px; height: 54px;
+      border-radius: 16px; border: none; background: var(--wa-green-bright);
+      color: #fff; font-size: 26px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      cursor: pointer; z-index: 15;
+    }
+    .bottom-nav {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--wa-border); background: var(--wa-bg);
+      padding: 6px 0 8px; flex-shrink: 0; z-index: 15;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11.5px; color: var(--wa-muted); position: relative;
+    }
+    .nav-item.active { color: var(--wa-text); font-weight: 600; }
+    .nav-pill { padding: 2px 14px; border-radius: 14px; }
+    .nav-item.active .nav-pill { background: #d9fdd3; color: #005c4b; }
+    .nav-count {
+      position: absolute; top: -2px; right: 24%; background: #25d366; color: #fff;
+      font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px;
     }
 
-    /* Floating Action Button */
-    .wa-fab {
-      position: fixed;
-      right: 16px;
-      bottom: 78px;
-      width: 54px;
-      height: 54px;
-      border-radius: 16px;
-      border: none;
-      background: #25D366;
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
-      cursor: pointer;
-      z-index: 15;
-    }
-
-    /* Bottom Navigation Bar */
-    .wa-bottom-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      background: #FFFFFF;
-      border-top: 1px solid #E9EDEF;
-      padding: 6px 0 8px;
-      flex-shrink: 0;
-      z-index: 14;
-    }
-    .wa-nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #54656F;
-      cursor: pointer;
-    }
-    .wa-nav-item.active {
-      color: #111B21;
-    }
-    .wa-nav-icon-wrap {
-      position: relative;
-      padding: 4px 16px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .wa-nav-item.active .wa-nav-icon-wrap {
-      background: #D9FDD3;
-      color: #005C4B;
-    }
-    .wa-nav-badge {
-      position: absolute;
-      top: 0;
-      right: 6px;
-      background: #25D366;
-      color: #FFFFFF;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 10px;
-    }
-    .wa-nav-dot {
-      position: absolute;
-      top: 3px;
-      right: 13px;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #25D366;
-    }
-
-    /* =========================================
-       SCREEN 2: ACTIVE CHAT ("My Lifeline")
-       ========================================= */
-    .chat-header {
-      background: #FFFFFF;
-      color: #111B21;
-      padding: 8px 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex: 0 0 auto;
-      position: relative;
-      border-bottom: 1px solid #E9EDEF;
-      z-index: 40;
-    }
-    .header-profile {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      min-width: 0;
-      cursor: pointer;
-    }
-    .header-avatar {
-      width: 40px;
-      height: 40px;
-      min-width: 40px;
-      border-radius: 50%;
-      background: #D81B60;
-      color: #FFFFFF;
-      font-weight: 700;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-    .header-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .header-meta {
-      min-width: 0;
-    }
-    .header-name {
-      font-size: 16px;
-      font-weight: 600;
-      color: #111B21;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .header-status {
-      font-size: 12px;
-      color: #667781;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .header-status.typing {
-      color: #00A884;
-      font-weight: 600;
-    }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      color: #111B21;
-      flex-shrink: 0;
-    }
-
-    /* Blue diagonal geometric CSS wallpaper */
-    .messages-area {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 10px 10px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      -webkit-overflow-scrolling: touch;
-      background-color: #0c7bb3;
-      background-image:
-        repeating-linear-gradient(
-          -28deg,
-          rgba(255, 255, 255, 0.22) 0px,
-          rgba(255, 255, 255, 0.22) 2px,
-          transparent 2px,
-          transparent 90px
-        ),
-        repeating-linear-gradient(
-          62deg,
-          rgba(255, 255, 255, 0.14) 0px,
-          rgba(255, 255, 255, 0.14) 3px,
-          transparent 3px,
-          transparent 120px
-        ),
-        linear-gradient(160deg, #0ea5e9 0%, #0284c7 45%, #0369a1 100%);
-    }
-
-    .date-pill {
-      align-self: center;
-      background: rgba(255, 255, 255, 0.92);
-      color: #54656F;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 4px 12px;
-      border-radius: 8px;
-      margin: 8px 0 4px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-    }
-
-    .msg-row {
-      display: flex;
-      width: 100%;
-    }
-    .msg-row.me {
-      justify-content: flex-end;
-    }
-    .msg-row.them {
-      justify-content: flex-start;
-    }
-
-    .bubble {
-      max-width: 82%;
-      padding: 7px 10px 6px;
-      border-radius: 10px;
-      font-size: 14.5px;
-      line-height: 1.38;
-      position: relative;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
-      word-wrap: break-word;
-    }
-    .msg-row.me .bubble {
-      background: #1d4e68;
-      color: #FFFFFF;
-      border-top-right-radius: 2px;
-    }
-    .msg-row.them .bubble {
-      background: #FFFFFF;
-      color: #111B21;
-      border-top-left-radius: 2px;
-    }
-
-    .bubble-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      float: right;
-      margin-left: 8px;
-      margin-top: 4px;
-      font-size: 10.5px;
-      line-height: 1;
-    }
-    .msg-row.me .bubble-meta {
-      color: rgba(255, 255, 255, 0.72);
-    }
-    .msg-row.them .bubble-meta {
-      color: #667781;
-    }
-    .ticks {
-      color: #53BDEB;
-      font-weight: 700;
-      letter-spacing: -2px;
-      font-size: 11px;
-      margin-right: 1px;
-    }
-
-    /* Call Log Bubble */
-    .call-card {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 170px;
-    }
-    .call-icon-circle {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .msg-row.me .call-icon-circle {
-      background: rgba(255, 255, 255, 0.14);
-      color: #FFFFFF;
-    }
-    .msg-row.them .call-icon-circle {
-      background: #F0F2F5;
-      color: #111B21;
-    }
-    .msg-row.them .call-icon-circle.missed {
-      color: #EF4444;
-    }
-    .call-title {
-      font-weight: 600;
-      font-size: 14px;
-    }
-    .call-sub {
-      font-size: 12px;
-      opacity: 0.78;
-    }
-
-    /* Quoted Status Reply */
-    .quoted-box {
-      border-left: 3px solid #34B7F1;
-      background: rgba(0, 0, 0, 0.14);
-      padding: 5px 8px;
-      border-radius: 6px;
-      margin-bottom: 5px;
-      font-size: 12px;
-      line-height: 1.3;
-    }
-    .msg-row.them .quoted-box {
-      background: #F0F2F5;
-      border-left-color: #00A884;
-    }
-    .quoted-sender {
-      font-weight: 700;
-      color: #53BDEB;
-      margin-bottom: 2px;
-    }
-    .msg-row.them .quoted-sender {
-      color: #00A884;
-    }
-
-    /* Media / Reel Card */
-    .media-card {
-      border-radius: 8px;
-      overflow: hidden;
-      background: rgba(0, 0, 0, 0.25);
-      margin-bottom: 4px;
-      min-width: 210px;
-    }
-    .media-thumb {
-      height: 110px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #FFFFFF;
-      font-weight: 700;
-      font-size: 13px;
-      text-align: center;
-      padding: 10px;
-      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-      position: relative;
-    }
-    .media-play {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 6px;
-      font-size: 14px;
-    }
-    .media-caption {
-      padding: 6px 8px;
-      font-size: 12px;
-      color: #FFFFFF;
-      opacity: 0.9;
-    }
-    .reaction-pill {
-      display: inline-block;
-      background: #FFFFFF;
-      border-radius: 12px;
-      padding: 1px 6px;
-      font-size: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-      position: absolute;
-      bottom: -10px;
-      right: 10px;
-    }
-
-    /* Bottom Input Bar (strict mobile flexbox so Send button NEVER clips) */
-    .input-bar-wrap {
-      display: flex;
-      align-items: flex-end;
-      gap: 6px;
-      padding: 6px 8px 8px;
-      width: 100%;
-      max-width: 100vw;
-      overflow-x: hidden;
-      flex: 0 0 auto;
-      background: rgba(12, 123, 179, 0.96);
-      z-index: 30;
-    }
-    .input-pill {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: #FFFFFF;
-      border-radius: 26px;
-      padding: 4px 8px;
-      min-height: 44px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
-    }
-    .input-icon-btn {
-      background: none;
-      border: none;
-      color: #54656F;
-      padding: 5px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .msg-input {
-      flex: 1;
-      min-width: 0;
-      border: none;
-      outline: none;
-      font-size: 15.5px;
-      color: #111B21;
-      background: transparent;
-      padding: 6px 2px;
-    }
-    .msg-input::placeholder {
-      color: #8696A0;
-    }
-    .send-btn {
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
-      border-radius: 50%;
-      border: none;
-      background: #00A884;
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
-    }
-    .send-btn:active {
-      transform: scale(0.95);
-    }
-
-    /* =========================================
-       SECRET REVEAL & PROFILE PHOTO MODAL
-       ========================================= */
-    .modal-backdrop {
-      display: none;
+    /* ACTIVE CHAT SCREEN */
+    #chat-screen {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      display: none;
+      flex-direction: column;
+      background: #145374;
+      z-index: 30;
+      overflow: hidden;
     }
-    .modal-backdrop.open {
-      display: flex;
+    #chat-screen.open { display: flex; }
+    .chat-header {
+      flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; background: var(--wa-bg); color: var(--wa-text);
+      border-bottom: 1px solid var(--wa-border); z-index: 40;
     }
+    .chat-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; }
+    .chat-header-dp { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; background: #008069; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+    .chat-header-dp img { width: 100%; height: 100%; object-fit: cover; }
+    .chat-header-title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-header-sub { font-size: 12px; color: var(--wa-muted); }
+    .chat-header-actions { display: flex; align-items: center; gap: 14px; padding-right: 4px; }
+
+    .messages-area {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 10px 18px;
+      background-color: #165a7e;
+      background-image:
+        linear-gradient(135deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(255,255,255,0.06) 25%, transparent 25%);
+      background-position: 0 0, 28px 0;
+      background-size: 56px 56px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .date-pill {
+      align-self: center; background: rgba(17,27,33,0.55); color: #fff;
+      font-size: 11.5px; padding: 4px 10px; border-radius: 8px; margin: 4px 0;
+    }
+    .msg-row { display: flex; flex-direction: column; max-width: 82%; }
+    .msg-row.in { align-self: flex-start; }
+    .msg-row.out { align-self: flex-end; }
+    .bubble {
+      padding: 7px 10px; border-radius: 10px; font-size: 14.5px; line-height: 1.38;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.12); word-wrap: break-word;
+    }
+    .msg-row.in .bubble { background: var(--wa-in); color: var(--wa-text); border-top-left-radius: 2px; }
+    .msg-row.out .bubble { background: var(--wa-out); color: #fff; border-top-right-radius: 2px; }
+    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 4px; font-size: 10.5px; margin-top: 2px; opacity: 0.78; }
+
+    .input-bar-wrap {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
+      padding: 6px 8px; background: transparent; z-index: 40;
+    }
+    .input-pill {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
+      background: var(--wa-bg); border-radius: 24px; padding: 4px 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    .input-pill input {
+      flex: 1; min-width: 0; border: none; outline: none;
+      font-size: 15px; padding: 6px 2px; color: var(--wa-text); background: transparent;
+    }
+    .send-btn {
+      width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%;
+      border: none; background: var(--wa-green-bright); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      display: none; align-items: flex-end; justify-content: center; z-index: 90;
+    }
+    .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: #FFFFFF;
-      width: 100%;
-      max-width: 390px;
-      max-height: 88vh;
-      overflow-y: auto;
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-      color: #111B21;
+      width: 100%; max-width: 520px; max-height: 88dvh; overflow-y: auto;
+      background: #fff; border-radius: 20px 20px 0 0; padding: 18px 16px 26px;
     }
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .modal-title {
-      font-size: 17px;
-      font-weight: 700;
-      color: #008069;
-    }
-    .modal-close {
-      background: #F0F2F5;
-      border: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      font-size: 16px;
-      cursor: pointer;
-      color: #54656F;
-    }
-    .modal-section {
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-    .modal-section-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .form-label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #475569;
-      margin-bottom: 4px;
-      margin-top: 8px;
-    }
-    .form-input {
-      width: 100%;
-      border: 1px solid #CBD5E1;
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 14px;
-      outline: none;
-      background: #FFFFFF;
-    }
-    .form-input:focus {
-      border-color: #00A884;
-    }
-    .form-tip {
-      font-size: 11.5px;
-      color: #64748B;
-      margin-top: 4px;
-      line-height: 1.35;
-    }
-    .status-badge {
-      display: block;
-      margin-top: 10px;
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      background: #E2E8F0;
-      color: #475569;
-    }
-    .status-badge.armed {
-      background: #D1FAE5;
-      color: #065F46;
-      border: 1px solid #6EE7B7;
-    }
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .btn {
-      flex: 1;
-      min-width: 90px;
-      padding: 9px 10px;
-      border: none;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-primary {
-      background: #00A884;
-      color: #FFFFFF;
-    }
-    .btn-secondary {
-      background: #E2E8F0;
-      color: #1E293B;
-    }
-    .btn-danger {
-      background: #FEE2E2;
-      color: #B91C1C;
-    }
-
-    /* Profile Photo Rows */
-    .dp-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 0;
-      border-bottom: 1px solid #E2E8F0;
-    }
-    .dp-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-    .dp-thumb {
-      width: 38px;
-      height: 38px;
-      min-width: 38px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #FFFFFF;
-      font-weight: 700;
-      font-size: 13px;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-    .dp-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .dp-name {
-      flex: 1;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #1E293B;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .dp-btn-upload {
-      background: #008069;
-      color: #FFFFFF;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .dp-btn-remove {
-      background: #FEE2E2;
-      color: #B91C1C;
-      border: none;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 6px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(17, 27, 33, 0.9);
-      color: #FFFFFF;
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 13px;
-      z-index: 200;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      white-space: nowrap;
-    }
-    .toast.show {
-      opacity: 1;
-    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { font-size: 17px; color: var(--wa-green); }
+    .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--wa-muted); margin: 10px 0 4px; text-transform: uppercase; }
+    .field-input { width: 100%; padding: 10px 12px; border: 1px solid #d1d7db; border-radius: 10px; font-size: 14px; }
+    .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .btn { padding: 10px; border: none; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--wa-green-bright); color: #fff; }
+    .btn-neutral { background: #eef1f4; color: var(--wa-text); }
+    .btn-danger { background: #fde8e8; color: #b42318; }
+    .armed-box { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #e7f8ef; color: #0b5d3b; font-size: 13px; }
+    .dp-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f2f5; }
+    .dp-left { display: flex; align-items: center; gap: 10px; }
+    .dp-mini { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #008069; }
   </style>
 </head>
 <body>
-
-  <!-- =========================================
-       SCREEN 1: HOME CHAT LIST
-       ========================================= -->
-  <div class="screen active" id="home-screen">
-    <div class="wa-home-header">
-      <div class="wa-home-title">WhatsApp</div>
-      <div class="wa-header-icons">
-        <button class="icon-btn" id="homeRupeeBtn" aria-label="Payments">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9.5"></circle>
-            <path d="M9 7.8h6"></path>
-            <path d="M9 10.6h6"></path>
-            <path d="M9 7.8c2.2 0 3.6 1 3.6 2.8 0 1.9-1.4 3-3.6 3l4.2 3.8"></path>
-          </svg>
-        </button>
-        <button class="icon-btn" id="homeCameraBtn" aria-label="Camera">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-            <circle cx="12" cy="13" r="4"></circle>
-          </svg>
-        </button>
-        <button class="icon-btn" id="homeMenuBtn" aria-label="Menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="12" cy="5" r="2"></circle>
-            <circle cx="12" cy="12" r="2"></circle>
-            <circle cx="12" cy="19" r="2"></circle>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <div class="wa-search-wrap">
-      <div class="wa-search-pill">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <span>Ask Meta AI or Search</span>
-      </div>
-    </div>
-
-    <div class="wa-chips">
-      <div class="wa-chip active">All</div>
-      <div class="wa-chip">Unread 93</div>
-      <div class="wa-chip">Favorites</div>
-      <div class="wa-chip">Groups 6</div>
-      <div class="wa-chip">Communities</div>
-    </div>
-
-    <div class="chat-list" id="chat-list"></div>
-
-    <button class="wa-fab" id="fabBtn" aria-label="New chat">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-3 9h-4v4h-2v-4H7V9h4V5h2v4h4v2z"/>
-      </svg>
-    </button>
-
-    <div class="wa-bottom-nav">
-      <div class="wa-nav-item active">
-        <div class="wa-nav-icon-wrap">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM7 9h10v2H7V9zm6 5H7v-2h6v2zm4-7H7V5h10v2z"/>
-          </svg>
-          <span class="wa-nav-badge">93</span>
+  <div class="app-shell">
+    <!-- HOME SCREEN -->
+    <section id="home-screen">
+      <header class="home-header">
+        <div class="home-title">WhatsApp</div>
+        <div class="home-actions">
+          <button class="icon-btn" title="Payments"><span class="rupee-circle">₹</span></button>
+          <button class="icon-btn" id="homeCameraBtn" title="Camera (Double-tap Fullscreen)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+          <button class="icon-btn" id="homeMenuBtn" title="Options">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+          </button>
         </div>
-        <span>Chats</span>
-      </div>
-      <div class="wa-nav-item">
-        <div class="wa-nav-icon-wrap">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"></circle>
-            <circle cx="12" cy="12" r="4"></circle>
-          </svg>
-          <span class="wa-nav-dot"></span>
-        </div>
-        <span>Updates</span>
-      </div>
-      <div class="wa-nav-item">
-        <div class="wa-nav-icon-wrap">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-          </svg>
-        </div>
-        <span>Communities</span>
-      </div>
-      <div class="wa-nav-item">
-        <div class="wa-nav-icon-wrap">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-          </svg>
-        </div>
-        <span>Calls</span>
-      </div>
-    </div>
-  </div>
+      </header>
 
-  <!-- =========================================
-       SCREEN 2: ACTIVE CHAT ("My Lifeline")
-       ========================================= -->
-  <div class="screen" id="chat-screen">
-    <div class="chat-header">
-      <button class="icon-btn" id="backBtn" aria-label="Back">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-
-      <div class="header-profile" id="headerProfile">
-        <div class="header-avatar" id="chatHeaderAvatar">ML</div>
-        <div class="header-meta">
-          <div class="header-name">My Lifeline</div>
-          <div class="header-status" id="chatStatus">online</div>
+      <div class="search-wrap">
+        <div class="search-pill">
+          <span>🔍</span>
+          <input id="searchInput" type="text" placeholder="Ask Meta AI or Search" />
         </div>
       </div>
 
-      <div class="header-actions">
-        <button class="icon-btn" id="videoCallBtn" aria-label="Video Call">
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="6" width="14" height="12" rx="3" ry="3"></rect>
-            <polygon points="22 8 16 12 22 16 22 8"></polygon>
-          </svg>
-        </button>
-        <button class="icon-btn" id="voiceCallBtn" aria-label="Voice Call">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-          </svg>
-        </button>
-        <button class="icon-btn" id="chatMenuBtn" aria-label="Menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="12" cy="5" r="2"></circle>
-            <circle cx="12" cy="12" r="2"></circle>
-            <circle cx="12" cy="19" r="2"></circle>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <div class="messages-area" id="messages-container"></div>
-
-    <div class="input-bar-wrap">
-      <div class="input-pill">
-        <button class="input-icon-btn" id="emojiBtn" aria-label="Emoji">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="5" ry="5"></rect>
-            <circle cx="9" cy="10" r="1"></circle>
-            <circle cx="15" cy="10" r="1"></circle>
-            <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
-          </svg>
-        </button>
-        <input type="text" class="msg-input" id="msgInput" placeholder="Message" autocomplete="off" />
-        <button class="input-icon-btn" id="attachBtn" aria-label="Attach">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
-          </svg>
-        </button>
-        <button class="input-icon-btn" id="rupeeBtn" aria-label="Payments">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9.5"></circle>
-            <path d="M9 7.8h6"></path>
-            <path d="M9 10.6h6"></path>
-            <path d="M9 7.8c2.2 0 3.6 1 3.6 2.8 0 1.9-1.4 3-3.6 3l4.2 3.8"></path>
-          </svg>
-        </button>
-        <button class="input-icon-btn" id="cameraBtn" aria-label="Camera">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-            <circle cx="12" cy="13" r="4"></circle>
-          </svg>
-        </button>
+      <div class="chips-row">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="unread">Unread 93</button>
+        <button class="chip" data-filter="favorites">Favorites</button>
+        <button class="chip" data-filter="groups">Groups 6</button>
+        <button class="chip" data-filter="communities">Communities</button>
       </div>
 
-      <button class="send-btn" id="sendBtn" aria-label="Mic or Send">
-        <svg id="micIcon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-          <line x1="12" y1="19" x2="12" y2="23"></line>
-          <line x1="8" y1="23" x2="16" y2="23"></line>
-        </svg>
-        <svg id="sendIcon" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
-        </svg>
-      </button>
-    </div>
-  </div>
+      <div id="chat-list"></div>
 
-  <!-- =========================================
-       SECRET REVEAL & PROFILE PHOTO MODAL
-       ========================================= -->
-  <div class="modal-backdrop" id="secretModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">Secret Reveal &amp; DPs</div>
-        <button class="modal-close" id="closeModalBtn" aria-label="Close">×</button>
+      <button class="fab-btn" id="fabBtn" title="New Chat">+</button>
+
+      <nav class="bottom-nav">
+        <div class="nav-item active"><span class="nav-count">93</span><span class="nav-pill">💬</span><span>Chats</span></div>
+        <div class="nav-item"><span class="nav-pill">◎</span><span>Updates</span></div>
+        <div class="nav-item"><span class="nav-pill">👥</span><span>Communities</span></div>
+        <div class="nav-item"><span class="nav-pill">📞</span><span>Calls</span></div>
+      </nav>
+    </section>
+
+    <!-- ACTIVE CHAT SCREEN -->
+    <section id="chat-screen">
+      <header class="chat-header">
+        <div class="chat-header-left" id="openModalFromTitle">
+          <button class="icon-btn" id="backBtn" aria-label="Back">←</button>
+          <div class="chat-header-dp" id="activeDp">ML</div>
+          <div style="min-width:0;">
+            <div class="chat-header-title" id="activeName">My Lifeline</div>
+            <div class="chat-header-sub" id="activeStatus">online</div>
+          </div>
+        </div>
+        <div class="chat-header-actions">
+          <button class="icon-btn" id="videoBtn" title="Double-tap for Fullscreen">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><polygon points="22 7 16 12 22 17 22 7"/></svg>
+          </button>
+          <button class="icon-btn" id="callBtn" title="Call">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </button>
+          <button class="icon-btn" id="chatMenuBtn" title="Secret Reveal & DPs">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="messages-area" id="messages-container"></div>
+
+      <div class="input-bar-wrap">
+        <div class="input-pill">
+          <button class="icon-btn" id="emojiBtn">☺️</button>
+          <input id="msgInput" type="text" placeholder="Message" autocomplete="off" />
+          <button class="icon-btn" id="attachBtn">📎</button>
+          <button class="icon-btn" id="payBtn"><span class="rupee-circle" style="width:19px;height:19px;font-size:11px;">₹</span></button>
+          <button class="icon-btn" id="chatCameraBtn" title="Double-tap Fullscreen">📷</button>
+        </div>
+        <button class="send-btn" id="sendBtn" aria-label="Send">🎤</button>
       </div>
+    </section>
 
-      <div class="modal-section">
-        <div class="modal-section-title">Secret Card Reveal</div>
-        <label class="form-label" for="secretCardInput">Secret Card / Message</label>
-        <input type="text" id="secretCardInput" class="form-input" placeholder="e.g., Spade ka 10" />
-
-        <label class="form-label" for="triggerWordInput">Trigger Word (Leave blank for Smart Context Mode)</label>
-        <input type="text" id="triggerWordInput" class="form-input" placeholder="Optional trigger word" />
-        <div class="form-tip">
-          Tip: Enter comma-separated words (e.g., <code>guess, card</code>). All words must match (handles typos like <code>gues</code>). Leave blank for Smart Context Mode.
+    <!-- SECRET REVEAL, DPs & GITHUB AI MODAL -->
+    <div class="modal-backdrop" id="secretModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Secret Reveal, DPs & AI</h3>
+          <button class="icon-btn" id="closeModalBtn">✕</button>
         </div>
 
-        <div class="status-badge" id="queueStatusBadge">No card armed</div>
+        <label class="field-label">Secret Card / Message</label>
+        <input class="field-input" id="secretCardInput" placeholder="e.g. Spade ka 10" />
+
+        <label class="field-label">Trigger Word (Leave blank for Smart Context Mode)</label>
+        <input class="field-input" id="triggerInput" placeholder="Optional: guess, card, predict" />
+
+        <div class="armed-box" id="armedStatus">No card currently armed.</div>
 
         <div class="btn-row">
-          <button class="btn btn-primary" id="saveQueueBtn">Set / Queue Card</button>
-          <button class="btn btn-secondary" id="clearQueueBtn">Clear Queue</button>
+          <button class="btn btn-primary" id="armBtn">Set / Queue Card</button>
+          <button class="btn btn-neutral" id="clearQueueBtn">Clear Queue</button>
           <button class="btn btn-danger" id="resetChatBtn">Reset Chat</button>
         </div>
-      </div>
 
-      <div class="modal-section">
-        <div class="modal-section-title">Custom Profile Photos</div>
+        <label class="field-label" style="margin-top:16px;">AI Connection (For GitHub Pages)</label>
+        <input class="field-input" id="geminiKeyInput" type="password" placeholder="Gemini API Key (stored locally in browser)" />
+        <input class="field-input" id="proxyUrlInput" style="margin-top:6px;" placeholder="Optional Proxy URL (e.g. Cloudflare Worker)" />
+        <div class="btn-row" style="grid-template-columns: 1fr 1fr;">
+          <button class="btn btn-primary" id="saveAiBtn">Save AI Settings</button>
+          <button class="btn btn-neutral" id="fullscreenBtn">Toggle Fullscreen</button>
+        </div>
+
+        <label class="field-label" style="margin-top:16px;">Custom Profile Photos</label>
         <div id="dpManagerList"></div>
+        <input type="file" id="dpFileInput" accept="image/*" style="display:none;" />
       </div>
     </div>
   </div>
-
-  <div class="toast" id="toast"></div>
 
   <script>
     (function () {
-      "use strict";
+      const STORAGE_CHATS = "wa_real_chats_v20_respectful";
+      const STORAGE_DPS = "wa_custom_dps_v1";
+      const STORAGE_REVEAL = "lifeline_queued_reveal";
+      const STORAGE_TRIGGER = "lifeline_trigger_word";
+      const STORAGE_API_KEY = "lifeline_gemini_api_key";
+      const STORAGE_PROXY_URL = "lifeline_proxy_url";
 
-      const STORAGE_KEY = "wa_real_chats_v19_respectful";
-      const QUEUE_KEY = "lifeline_queued_reveal";
-      const TRIGGER_KEY = "lifeline_trigger_word";
-      const PROXY_KEY = "lifeline_proxy_url";
-      const DP_STORAGE_KEY = "wa_custom_dps_v1";
-
-      const DP_CONTACTS = [
-        { name: "My Lifeline", initials: "ML", color: "#D81B60" },
-        { name: "My Mummy", initials: "MM", color: "#059669" },
-        { name: "Bada Mummy", initials: "BM", color: "#0D9488" },
-        { name: "Its Family Time", initials: "FT", color: "#D97706" }
+      const REAL_CONTACTS = [
+        { id: "mmr", name: "🇮🇳🚆MMR signal 🚆🇮🇳", time: "1:36 PM", preview: "~ 😊: Congratulations Ganesh🎉", unread: 2, muted: true, type: "group" },
+        { id: "bajaj", name: "Bajaj Markets", time: "12:15 PM", preview: "Dear Customer, there's an update re...", unread: 1 },
+        { id: "family_time", name: "Its Family Time", time: "12:09 PM", preview: "My Mummy: Hmm", unread: 5, type: "group", fav: true },
+        { id: "rakesh_you", name: "Rakesh (You)", time: "11:46 AM", preview: "✓✓ <!DOCTYPE html> <html lang=\"hi\"> <hea..." },
+        { id: "hdfc", name: "HDFC Bank Ltd", time: "11:34 AM", preview: "The Insta Loan eligibility details for you...", unread: 2 },
+        { id: "iskcon", name: "ISKCON Bhiwandi", time: "7:40 AM", preview: "🙏 VAIKUNTHA EKADASHI & GITA JAY...", unread: 5 },
+        { id: "hanuman", name: "श्री. बड़ा हनुमान मंदिर भुसावल", time: "7:17 AM", preview: "~ जय सियाराम।🙏🪷💐🌺🌹🌷: जय सिया...", unread: 2, type: "group" },
+        { id: "nothing_off", name: "Nothing Official about it", time: "6:46 AM", preview: "MAHESH: 📷 Photo", unread: 2, type: "group" },
+        { id: "esm_union", name: "ALL INDIA ESM (Signal) UNION", time: "Yesterday", preview: "~ ~♠~: Agar yah kiya h to de denge", unread: 6, type: "group" },
+        { id: "lifeline", name: "My Lifeline", time: "Yesterday", preview: "My Lifeline reacted 😂 to \"Shared a Reel\"", fav: true, isLifeline: true },
+        { id: "my_mummy", name: "My Mummy", time: "Yesterday", preview: "↗ Video call", fav: true },
+        { id: "bada_mummy", name: "Bada Mummy", time: "Yesterday", preview: "✓✓ Shared a YouTube Short", fav: true },
+        { id: "bigbasket", name: "Bigbasket", time: "Yesterday", preview: "₹100/- added to account Hi, ₹100/- has...", unread: 1 },
+        { id: "maa_mangala", name: "Maa Mangala family", time: "Yesterday", preview: "You reacted 😂 to \"Hey bhagwan kn kahiba...", type: "group" },
+        { id: "infinity", name: "infinity Learn by Sri Chaitanya", time: "Yesterday", preview: "Dear Parent, Congratulations! Your child h..." },
+        { id: "cred", name: "CRED", time: "Yesterday", preview: "New smart statement for your HDFC Bank..." },
+        { id: "rasmita", name: "Rasmita Dalai", time: "Yesterday", preview: "📷 Photo" },
+        { id: "hazare", name: "Rakesh. Hazare. SSE. Sir", time: "Yesterday", preview: "📄 AVELI Reconcilation and final variation...." },
+        { id: "srdste", name: "Sr.DSTE.CO BSL", time: "Yesterday", preview: "✓✓ Sir, Perhaps she has cancelled the ticket" },
+        { id: "dste_hq", name: "DSTE HQ BSL", time: "Yesterday", preview: "✓✓ Ok Sir" },
+        { id: "nitesh", name: "Nitesh", time: "Yesterday", preview: "Sir I am coming on Monday for Billing" },
+        { id: "dste_south", name: "Dste.South.sir", time: "Yesterday", preview: "✓✓ pls review it" },
+        { id: "phonepe", name: "PhonePe", time: "Yesterday", preview: "A special Lifetime Free Credit Card just for..." },
+        { id: "sourav", name: "Sourav.Yadav Baba", time: "Yesterday", preview: "Okay brother" },
+        { id: "pranjali", name: "Pranjali Ma'am SSE.store.Office", time: "Yesterday", preview: "✓✓ ok" },
+        { id: "creditoffers", name: "CreditOffers", time: "Yesterday", preview: "Hi Customer, your credit card application f..." },
+        { id: "sanket", name: "Sanket More", time: "Yesterday", preview: "📄 Avengers_Doomsday_Watch_Order.pdf..." },
+        { id: "pathan", name: "Pathan Sir", time: "Yesterday", preview: "✓✓ ok" },
+        { id: "flipkart", name: "Loans on Flipkart", time: "Yesterday", preview: "Dear RAKESH, Pre-approved loan of Rs.5,0..." },
+        { id: "shiprocket", name: "Shiprocket", time: "Yesterday", preview: "Hey Rakesh! Your Goboult order is out for..." },
+        { id: "delhivery", name: "Delhivery Limited", time: "Yesterday", preview: "Hi! Your order 284931202004400 from..." },
+        { id: "milaap", name: "Milaap Social Ventures", time: "12/17/26", preview: "Thank you for your support..." }
       ];
 
-      // All 32 exact real contacts in order
-      const HOME_CONTACTS = [
-        { name: "🇮🇳🚆MMR signal 🚆🇮🇳", initials: "MM", color: "#B91C1C", time: "1:36 PM", preview: "~ 😊: Congratulations Ganesh🎉", unread: 2, muted: true },
-        { name: "Bajaj Markets", initials: "BM", color: "#005BAC", time: "12:15 PM", preview: "Dear Customer, there's an update re...", unread: 1 },
-        { name: "Its Family Time", initials: "FT", color: "#D97706", time: "12:09 PM", preview: "My Mummy: Hmm", unread: 5 },
-        { name: "Rakesh (You)", initials: "R", color: "#0F766E", time: "11:46 AM", preview: "✓✓ <!DOCTYPE html>...", unread: 0 },
-        { name: "HDFC Bank Ltd", initials: "HB", color: "#1D4ED8", time: "11:34 AM", preview: "The Insta Loan eligibility details for you...", unread: 2 },
-        { name: "ISKCON Bhiwandi", initials: "IB", color: "#9A3412", time: "7:40 AM", preview: "🙏 VAIKUNTHA EKADASHI & GITA JAY...", unread: 5 },
-        { name: "श्री. बड़ा हनुमान मंदिर भुसावल", initials: "ह", color: "#C2410C", time: "7:17 AM", preview: "~ जय सियाराम।🙏: जय सिया...", unread: 2 },
-        { name: "Nothing Official about it", initials: "NO", color: "#4338CA", time: "6:46 AM", preview: "MAHESH: 📷 Photo", unread: 2 },
-        { name: "ALL INDIA ESM (Signal) UNION", initials: "AI", color: "#334155", time: "Yesterday", preview: "~ ~♠~: Agar yah kiya h to de denge", unread: 6 },
-        { name: "My Lifeline", initials: "ML", color: "#D81B60", time: "Yesterday", preview: "My Lifeline reacted 😂 to Reel", unread: 0, isLifeline: true },
-        { name: "My Mummy", initials: "MM", color: "#059669", time: "Yesterday", preview: "↗ Video call", unread: 0 },
-        { name: "Bada Mummy", initials: "BM", color: "#0D9488", time: "Yesterday", preview: "✓✓ Shared a YouTube Short", unread: 0 },
-        { name: "Bigbasket", initials: "BB", color: "#65A30D", time: "Yesterday", preview: "₹100/- added to account...", unread: 1 },
-        { name: "Maa Mangala family", initials: "MF", color: "#DC2626", time: "Yesterday", preview: "You reacted 😂 to message", unread: 0 },
-        { name: "infinity Learn by Sri Chaitanya", initials: "IL", color: "#0284C7", time: "Yesterday", preview: "Dear Parent, Congratulations! Your child h...", unread: 0 },
-        { name: "CRED", initials: "C", color: "#111827", time: "Yesterday", preview: "New smart statement for your HDFC Bank...", unread: 0 },
-        { name: "Rasmita Dalai", initials: "RD", color: "#7C3AED", time: "Yesterday", preview: "📷 Photo", unread: 0 },
-        { name: "Rakesh. Hazare. SSE. Sir", initials: "RH", color: "#475569", time: "Yesterday", preview: "📄 AVELI Reconcilation and final variation....", unread: 0 },
-        { name: "Sr.DSTE.CO BSL", initials: "SD", color: "#15803D", time: "Yesterday", preview: "✓✓ Sir, Perhaps she has cancelled the ticket", unread: 0 },
-        { name: "DSTE HQ BSL", initials: "DH", color: "#B45309", time: "Yesterday", preview: "✓✓ Ok Sir", unread: 0 },
-        { name: "Nitesh", initials: "N", color: "#2563EB", time: "Yesterday", preview: "Sir I am coming on Monday for Billing", unread: 0 },
-        { name: "Dste.South.sir", initials: "DS", color: "#64748B", time: "Yesterday", preview: "✓✓ pls review it", unread: 0 },
-        { name: "PhonePe", initials: "पे", color: "#5B21B6", time: "Yesterday", preview: "A special Lifetime Free Credit Card just for...", unread: 0 },
-        { name: "Sourav.Yadav Baba", initials: "SY", color: "#EA580C", time: "Yesterday", preview: "Okay brother", unread: 0 },
-        { name: "Pranjali Ma'am SSE.store.Office", initials: "PM", color: "#BE185D", time: "Yesterday", preview: "✓✓ ok", unread: 0 },
-        { name: "CreditOffers", initials: "CO", color: "#DC2626", time: "Yesterday", preview: "Hi Customer, your credit card application f...", unread: 0 },
-        { name: "Sanket More", initials: "SM", color: "#1F2937", time: "Yesterday", preview: "📄 Avengers_Doomsday_Watch_Order.pdf...", unread: 0 },
-        { name: "Pathan Sir", initials: "PS", color: "#374151", time: "Yesterday", preview: "✓✓ ok", unread: 0 },
-        { name: "Loans on Flipkart", initials: "F", color: "#EAB308", time: "Yesterday", preview: "Dear RAKESH, Pre-approved loan of Rs.5,0...", unread: 0 },
-        { name: "Shiprocket", initials: "SR", color: "#6D28D9", time: "Yesterday", preview: "Hey Rakesh! Your Goboult order is out for...", unread: 0 },
-        { name: "Delhivery Limited", initials: "DL", color: "#0F172A", time: "Yesterday", preview: "Hi! Your order 284931202004400 from...", unread: 0 },
-        { name: "Milaap Social Ventures", initials: "MS", color: "#BE123C", time: "12/17/26", preview: "Thank you for your support...", unread: 0 }
-      ];
+      const DP_TARGETS = ["lifeline", "my_mummy", "bada_mummy", "family_time"];
 
-      // Real My Lifeline chat history
-      const DEFAULT_MESSAGES = [
-        { type: "date", text: "December 8, 2026" },
-        { type: "call", sender: "me", title: "Video call", sub: "53 sec", time: "9:06 PM" },
-        { type: "text", sender: "them", text: "Dhana soilani", time: "11:22 PM" },
-        { type: "text", sender: "them", text: "Call karibi", time: "11:23 PM" },
-        { type: "text", sender: "them", text: "I'm missing you", time: "11:36 PM" },
-        { type: "text", sender: "them", text: "Pls tame kebe mana dukha karibani kou bi karanha pain", time: "11:36 PM" },
-        { type: "text", sender: "them", text: "Tamara jaha darkar mu debi", time: "11:37 PM" },
-        { type: "text", sender: "them", text: "Paisa pain bi kebe mana dukha karibani , mo pakhare bht paisa achhi , jete ichha kharcha kara", time: "11:38 PM" },
-        { type: "text", sender: "them", text: "Bas tame khusi re ruha", time: "11:38 PM" },
-        { type: "status-reply", sender: "me", quoteSender: "My Lifeline • Status", quoteText: '"Thank you, Papa, for choosing the best partner for me." (1:08)', text: "Thanks dr for this beautiful status for me", time: "7:33 AM" },
-        { type: "text", sender: "them", text: "Good morning", time: "9:14 AM" },
-        { type: "status-reply", sender: "them", quoteSender: "You", quoteText: "Thanks dr for this beautiful status for me", text: "You fulfilled every part of this", time: "9:24 AM" },
-        { type: "text", sender: "them", text: "Thanks dr", time: "9:24 AM" },
-        { type: "date", text: "Thursday" },
-        { type: "text", sender: "them", text: "Hn karidia", time: "11:48 AM" },
-        { type: "media", sender: "me", label: "Dinner Thali Photo (HD)", caption: "Dinner ready!", time: "7:41 PM" },
-        { type: "call", sender: "them", title: "Video call", sub: "5 min", time: "9:13 PM" },
+      const DEFAULT_LIFELINE_MSGS = [
         { type: "date", text: "Yesterday" },
-        { type: "call", sender: "me", title: "Video call", sub: "1 min", time: "12:57 PM" },
-        { type: "call", sender: "them", title: "Missed video call", sub: "Tap to call back", time: "12:57 PM", missed: true },
-        { type: "text", sender: "them", text: "Tame kerebelu phn katideicha", time: "1:00 PM" },
-        { type: "text", sender: "them", text: "Mu dhariki rakhichi", time: "1:01 PM" },
-        { type: "text", sender: "them", text: "Mu suaki call karuchi", time: "1:06 PM" },
-        { type: "text", sender: "me", text: "Ok", time: "1:07 PM" },
-        { type: "media", sender: "me", label: "When a Marwadi baddie turns into an Odia Ghara Bohu", caption: "Instagram Reel • 1:01", time: "9:40 PM", reaction: "😂" },
-        { type: "call", sender: "them", title: "Video call", sub: "6 min", time: "10:11 PM" }
+        { dir: "in", text: "Video call • 6 min", time: "10:11 PM" },
+        { dir: "out", text: "Instagram Reel • 1:01", time: "9:40 PM" }
       ];
 
-      let messages = [];
-      let customDPs = {};
-      let toastTimer = null;
-      let revealInProgress = false;
-
-      /* ---------- Safe Storage & Utility Helpers ---------- */
       function safeGet(key, fallback) {
         try {
-          const val = window.localStorage.getItem(key);
-          return val !== null ? val : fallback;
-        } catch (e) {
-          return fallback;
-        }
+          const v = localStorage.getItem(key);
+          return v === null ? fallback : v;
+        } catch (_) { return fallback; }
       }
-
       function safeSet(key, val) {
-        try {
-          window.localStorage.setItem(key, val);
-        } catch (e) {}
+        try { localStorage.setItem(key, val); } catch (_) {}
       }
 
-      function safeRemove(key) {
-        try {
-          window.localStorage.removeItem(key);
-        } catch (e) {}
+      let customDps = {};
+      try { customDps = JSON.parse(safeGet(STORAGE_DPS, "{}")); } catch (_) { customDps = {}; }
+
+      let lifelineMsgs = DEFAULT_LIFELINE_MSGS.slice();
+      try {
+        const saved = JSON.parse(safeGet(STORAGE_CHATS, "null"));
+        if (Array.isArray(saved) && saved.length) lifelineMsgs = saved;
+      } catch (_) {}
+
+      let activeFilter = "all";
+      let searchQuery = "";
+      let pendingDpContactId = null;
+
+      function getInitials(name) {
+        const clean = name.replace(/[^\p{L}\p{N}\s]/gu, "").trim();
+        const parts = clean.split(/\s+/).filter(Boolean);
+        return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "WA";
       }
 
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+      function renderDpHtml(contact, sizeClass) {
+        const custom = customDps[contact.id];
+        if (custom) return `<img src="${custom}" alt="${contact.name}" />`;
+        return `<span>${getInitials(contact.name)}</span>`;
       }
 
-      function getNowTime() {
-        const d = new Date();
-        let h = d.getHours();
-        const m = d.getMinutes();
-        const ampm = h >= 12 ? "PM" : "AM";
-        h = h % 12 || 12;
-        return h + ":" + (m < 10 ? "0" + m : m) + " " + ampm;
-      }
-
-      function showToast(msg) {
-        try {
-          const el = document.getElementById("toast");
-          if (!el) return;
-          el.textContent = msg;
-          el.classList.add("show");
-          clearTimeout(toastTimer);
-          toastTimer = setTimeout(function () {
-            el.classList.remove("show");
-          }, 2100);
-        } catch (e) {}
-      }
-
-      /* ---------- Load & Save State ---------- */
-      function loadState() {
-        try {
-          const saved = JSON.parse(safeGet(STORAGE_KEY, "null"));
-          messages = Array.isArray(saved) && saved.length > 0 ? saved : DEFAULT_MESSAGES.slice();
-        } catch (e) {
-          messages = DEFAULT_MESSAGES.slice();
-        }
-        try {
-          const dps = JSON.parse(safeGet(DP_STORAGE_KEY, "{}"));
-          customDPs = dps && typeof dps === "object" ? dps : {};
-        } catch (e) {
-          customDPs = {};
-        }
-      }
-
-      function saveMessages() {
-        safeSet(STORAGE_KEY, JSON.stringify(messages));
-      }
-
-      function saveDPs() {
-        safeSet(DP_STORAGE_KEY, JSON.stringify(customDPs));
-      }
-
-      /* ---------- Avatar Rendering ---------- */
-      function renderAvatarHtml(name, initials) {
-        const dp = customDPs[name];
-        if (dp) {
-          return '<img src="' + dp + '" alt="' + escapeHtml(name) + '" />';
-        }
-        return escapeHtml(initials);
-      }
-
-      function updateHeaderAvatar() {
-        try {
-          const el = document.getElementById("chatHeaderAvatar");
-          if (!el) return;
-          el.innerHTML = renderAvatarHtml("My Lifeline", "ML");
-        } catch (e) {}
-      }
-
-      /* ---------- Screen 1: Render 32 Real Contacts ---------- */
       function renderChatList() {
-        try {
-          const list = document.getElementById("chat-list");
-          if (!list) return;
-
-          let html = "";
-          HOME_CONTACTS.forEach(function (c) {
-            const muteSvg = c.muted
-              ? '<span class="muted-icon" title="Muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg></span>'
-              : "";
-            const rowAttrs = c.isLifeline
-              ? 'class="chat-row" id="lifelineChatRow"'
-              : 'class="chat-row other-chat-row" data-name="' + escapeHtml(c.name) + '"';
-
-            html +=
-              "<div " + rowAttrs + ">" +
-                '<div class="chat-avatar" style="background:' + c.color + ';">' +
-                  renderAvatarHtml(c.name, c.initials) +
-                "</div>" +
-                '<div class="chat-info">' +
-                  '<div class="chat-top">' +
-                    '<div class="chat-name">' + escapeHtml(c.name) + "</div>" +
-                    '<div class="chat-time' + (c.unread ? " unread" : "") + '">' + escapeHtml(c.time) + "</div>" +
-                  "</div>" +
-                  '<div class="chat-bottom">' +
-                    '<div class="chat-preview">' + escapeHtml(c.preview) + "</div>" +
-                    muteSvg +
-                    (c.unread ? '<span class="unread-badge">' + c.unread + "</span>" : "") +
-                  "</div>" +
-                "</div>" +
-              "</div>";
-          });
-
-          list.innerHTML = html;
-
-          const mlRow = document.getElementById("lifelineChatRow");
-          if (mlRow) mlRow.addEventListener("click", openLifelineChat);
-
-          list.querySelectorAll(".other-chat-row").forEach(function (row) {
-            row.addEventListener("click", function () {
-              showToast("Open My Lifeline to chat");
-            });
-          });
-        } catch (e) {}
-      }
-
-      /* ---------- Screen 2: Render My Lifeline Messages ---------- */
-      function renderMessages() {
-        try {
-          const area = document.getElementById("messages-container");
-          if (!area) return;
-
-          let html = "";
-          messages.forEach(function (m) {
-            if (m.type === "date") {
-              html += '<div class="date-pill">' + escapeHtml(m.text) + "</div>";
-              return;
-            }
-            const side = m.sender === "me" ? "me" : "them";
-            const metaHtml =
-              '<span class="bubble-meta">' +
-                (m.sender === "me" ? '<span class="ticks">✓✓</span>' : "") +
-                escapeHtml(m.time || "") +
-              "</span>";
-
-            if (m.type === "call") {
-              html +=
-                '<div class="msg-row ' + side + '">' +
-                  '<div class="bubble">' +
-                    '<div class="call-card">' +
-                      '<div class="call-icon-circle' + (m.missed ? " missed" : "") + '">' +
-                        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-                          '<polygon points="23 7 16 12 23 17 23 7"></polygon>' +
-                          '<rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>' +
-                        "</svg>" +
-                      "</div>" +
-                      "<div>" +
-                        '<div class="call-title">' + escapeHtml(m.title) + "</div>" +
-                        '<div class="call-sub">' + escapeHtml(m.sub) + "</div>" +
-                      "</div>" +
-                    "</div>" +
-                    metaHtml +
-                  "</div>" +
-                "</div>";
-            } else if (m.type === "status-reply") {
-              html +=
-                '<div class="msg-row ' + side + '">' +
-                  '<div class="bubble">' +
-                    '<div class="quoted-box">' +
-                      '<div class="quoted-sender">' + escapeHtml(m.quoteSender) + "</div>" +
-                      "<div>" + escapeHtml(m.quoteText) + "</div>" +
-                    "</div>" +
-                    "<span>" + escapeHtml(m.text) + "</span>" +
-                    metaHtml +
-                  "</div>" +
-                "</div>";
-            } else if (m.type === "media") {
-              html +=
-                '<div class="msg-row ' + side + '" style="margin-bottom:' + (m.reaction ? "10px" : "0") + ';">' +
-                  '<div class="bubble" style="padding:4px 4px 6px;">' +
-                    '<div class="media-card">' +
-                      '<div class="media-thumb">' +
-                        '<div class="media-play">▶</div>' +
-                        "<div>" + escapeHtml(m.label) + "</div>" +
-                      "</div>" +
-                      '<div class="media-caption">' + escapeHtml(m.caption) + "</div>" +
-                    "</div>" +
-                    '<div style="padding:0 4px;">' + metaHtml + "</div>" +
-                    (m.reaction ? '<span class="reaction-pill">' + escapeHtml(m.reaction) + "</span>" : "") +
-                  "</div>" +
-                "</div>";
-            } else {
-              html +=
-                '<div class="msg-row ' + side + '">' +
-                  '<div class="bubble">' +
-                    "<span>" + escapeHtml(m.text) + "</span>" +
-                    metaHtml +
-                  "</div>" +
-                "</div>";
-            }
-          });
-
-          area.innerHTML = html;
-          area.scrollTop = area.scrollHeight;
-        } catch (e) {}
-      }
-
-      function addIncomingMessage(text) {
-        messages.push({
-          type: "text",
-          sender: "them",
-          text: String(text || ""),
-          time: getNowTime()
+        const listEl = document.getElementById("chat-list");
+        if (!listEl) return;
+        const filtered = REAL_CONTACTS.filter((c) => {
+          if (activeFilter === "unread" && !c.unread) return false;
+          if (activeFilter === "favorites" && !c.fav) return false;
+          if (activeFilter === "groups" && c.type !== "group") return false;
+          if (activeFilter === "communities" && c.id !== "esm_union") return false;
+          if (searchQuery && !c.name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+          return true;
         });
-        saveMessages();
+
+        listEl.innerHTML = filtered.map((c) => `
+          <div class="chat-row" data-id="${c.id}">
+            <div class="avatar">${renderDpHtml(c)}</div>
+            <div class="chat-meta">
+              <div class="chat-top">
+                <div class="chat-name">${c.name}</div>
+                <div class="chat-time ${c.unread ? "unread" : ""}">${c.time}</div>
+              </div>
+              <div class="chat-bottom">
+                <div class="chat-preview">${c.preview}</div>
+                <div class="badge-wrap">
+                  ${c.muted ? "🔇" : ""}
+                  ${c.unread ? `<span class="unread-badge">${c.unread}</span>` : ""}
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join("");
+
+        listEl.querySelectorAll(".chat-row").forEach((row) => {
+          row.addEventListener("click", () => {
+            const id = row.getAttribute("data-id");
+            const contact = REAL_CONTACTS.find((x) => x.id === id);
+            if (contact) openLifelineChat(contact);
+          });
+        });
+      }
+
+      function openLifelineChat(contact) {
+        const screen = document.getElementById("chat-screen");
+        const nameEl = document.getElementById("activeName");
+        const dpEl = document.getElementById("activeDp");
+        nameEl.textContent = contact.name;
+        dpEl.innerHTML = renderDpHtml(contact);
+        screen.classList.add("open");
+        syncViewport();
         renderMessages();
       }
 
-      /* ---------- Navigation & Keyboard Viewport Lock ---------- */
-      function syncChatViewport() {
-        try {
-          const chatScreen = document.getElementById("chat-screen");
-          if (!chatScreen || !chatScreen.classList.contains("active")) return;
-          if (window.visualViewport) {
-            const vv = window.visualViewport;
-            chatScreen.style.height = vv.height + "px";
-            chatScreen.style.top = vv.offsetTop + "px";
-            chatScreen.style.transform = "none";
-          } else {
-            chatScreen.style.height = window.innerHeight + "px";
-            chatScreen.style.top = "0px";
-            chatScreen.style.transform = "none";
-          }
-          window.scrollTo(0, 0);
-        } catch (e) {}
+      function renderMessages() {
+        const container = document.getElementById("messages-container");
+        if (!container) return;
+        container.innerHTML = lifelineMsgs.map((m) => {
+          if (m.type === "date") return `<div class="date-pill">${m.text}</div>`;
+          return `
+            <div class="msg-row ${m.dir}">
+              <div class="bubble">
+                <div>${m.text}</div>
+                <div class="msg-meta"><span>${m.time || ""}</span>${m.dir === "out" ? "<span>✓✓</span>" : ""}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+        container.scrollTop = container.scrollHeight;
       }
 
-      function openLifelineChat() {
-        try {
-          const home = document.getElementById("home-screen");
-          const chat = document.getElementById("chat-screen");
-          if (home) home.classList.remove("active");
-          if (chat) chat.classList.add("active");
-          syncChatViewport();
-          updateHeaderAvatar();
-          renderMessages();
-        } catch (e) {}
+      function formatTimeNow() {
+        return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       }
 
-      function goHome() {
-        try {
-          const home = document.getElementById("home-screen");
-          const chat = document.getElementById("chat-screen");
-          if (chat) {
-            chat.classList.remove("active");
-            chat.style.height = "";
-            chat.style.top = "";
-            chat.style.transform = "";
-          }
-          if (home) home.classList.add("active");
-        } catch (e) {}
+      function isExplicitOdia(text) {
+        return /[\u0B00-\u0B7F]/.test(text) || /\b(kichhi|katha|karuchi|achhi|bhala|kemiti|mu|tume|kana)\b/i.test(text);
       }
 
-      /* ---------- Typing Status ---------- */
-      function setStatus(text, isTyping) {
-        try {
-          const el = document.getElementById("chatStatus");
-          if (!el) return;
-          el.textContent = text;
-          if (isTyping) el.classList.add("typing");
-          else el.classList.remove("typing");
-        } catch (e) {}
-      }
-
-      /* ---------- Secret Reveal & Smart Context Engine ---------- */
-      function normalizeText(str) {
-        return String(str || "")
-          .toLowerCase()
-          .replace(/\bgues+\b/g, "guess")
-          .replace(/\bpredic+\b/g, "predict")
-          .replace(/[^a-z0-9\u0900-\u097f\u0b00-\u0b7f\s,]/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
-      }
-
-      function tokenizeTrigger(triggerStr) {
-        return String(triggerStr || "")
-          .split(/[\s,]+/)
-          .map(function (t) { return normalizeText(t); })
-          .filter(Boolean);
-      }
-
-      function isOdiaMessage(text) {
-        const str = String(text || "").toLowerCase();
-        if (/[\u0b00-\u0b7f]/.test(str)) return true;
-        return /\b(kouthi|achhi|achha|karuchi|karibi|khai|khaini|bhal|bhala|tame|tumari|mu|mote|heichi|heuchhi|kana|kerebelu|soilani|dhariki|pathei|dekhu)\b/.test(str);
-      }
-
-      function shouldTriggerReveal(userText) {
-        if (revealInProgress) return false;
-        const armed = safeGet(QUEUE_KEY, "").trim();
-        if (!armed) return false;
-
-        const triggerRaw = safeGet(TRIGGER_KEY, "").trim();
-        const normalizedMsg = normalizeText(userText);
-
-        // Mode 1: Explicit Trigger Word(s) — all tokens must match
-        if (triggerRaw) {
-          const tokens = tokenizeTrigger(triggerRaw);
-          if (tokens.length === 0) return false;
-          return tokens.every(function (token) {
-            return normalizedMsg.includes(token);
+      function matchesRevealTrigger(text) {
+        const queuedCard = safeGet(STORAGE_REVEAL, "").trim();
+        if (!queuedCard) return false;
+        const lower = text.toLowerCase();
+        const customTrigger = safeGet(STORAGE_TRIGGER, "").trim();
+        if (customTrigger) {
+          const tokens = customTrigger.split(/[\s,]+/).map((t) => t.trim().toLowerCase()).filter(Boolean);
+          return tokens.some((tok) => {
+            if (tok === "guess" || tok === "gues") return /\b(gues+|guess)\b/i.test(lower);
+            return lower.includes(tok);
           });
         }
-
-        // Mode 2: Smart Context Mode (magic/show/jadu in recent chat + card word + guess/predict intent)
-        const magicKeywords = ["magic", "show", "jadu", "मैजिक", "शो", "जादू"];
-        const cardKeywords = ["card", "taash", "patta", "कार्ड", "ताश", "पत्ता"];
-        const intentKeywords = ["guess", "predict", "kaunsa", "which", "batao", "गेस", "प्रेडिक्ट", "कौन सा", "बताओ"];
-
-        const recentHistoryText = messages
-          .slice(-14)
-          .filter(function (m) { return m.type === "text" || m.type === "status-reply"; })
-          .map(function (m) { return m.text || ""; })
-          .join(" ");
-        const combinedContext = normalizeText(recentHistoryText + " " + userText);
-
-        const hasMagicContext = magicKeywords.some(function (k) {
-          return combinedContext.includes(normalizeText(k));
-        });
-        const hasCardWord = cardKeywords.some(function (k) {
-          return normalizedMsg.includes(normalizeText(k));
-        });
-        const hasIntent = intentKeywords.some(function (k) {
-          return normalizedMsg.includes(normalizeText(k));
-        });
-
-        return hasMagicContext && hasCardWord && hasIntent;
+        const recentText = lifelineMsgs.slice(-6).map((m) => m.text || "").join(" ").toLowerCase();
+        const hasContext = /\b(magic|show|trick|card|taash|patta)\b/.test(recentText + " " + lower);
+        const hasIntent = /\b(gues+|guess|predict|batao|bata|kya hai|kaun sa)\b/.test(lower);
+        return hasContext && hasIntent;
       }
 
-      function runRevealSequence(cardText) {
-        const exactCard = String(cardText || "").trim();
-        if (!exactCard) return;
-
-        // Atomically consume queued card so it cannot re-fire or drift
-        revealInProgress = true;
-        safeRemove(QUEUE_KEY);
-        updateQueueBadge();
-
-        setStatus("typing...", true);
-        setTimeout(function () {
-          addIncomingMessage("Hmm, rukiye ek second... sochne dijiye.");
-          setStatus("typing...", true);
-          setTimeout(function () {
-            addIncomingMessage("Mujhe lag raha hai aapke paas " + exactCard + " hai. Sahi bola na? 😊");
-            setStatus("online", false);
-            revealInProgress = false;
-          }, 1600);
-        }, 1100);
-      }
-
-      /* ---------- Gemini API Reply (Calm, Respectful Hinglish Default) ---------- */
       async function fetchGeminiReply(userText) {
-        const apiKey = "";
-        const customProxy = safeGet(PROXY_KEY, "").trim();
-        const apiUrl = customProxy || ("https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=" + apiKey);
-        const odiaMode = isOdiaMessage(userText);
+        const apiKey = safeGet(STORAGE_API_KEY, "").trim();
+        const proxyUrl = safeGet(STORAGE_PROXY_URL, "").trim();
+        const odiaMode = isExplicitOdia(userText);
 
-        const hinglishFallbacks = [
-          "Theek hai, samajh gaya.",
-          "Haan, bataiye kya karna hai?",
-          "Khana ho gaya kya?",
-          "Okay, note kar liya.",
-          "Thodi der mein baat karte hain."
-        ];
-        const odiaFallbacks = [
-          "Hau, thik achhi.",
-          "Bujhili, pare katha heba."
-        ];
-        const fallbacks = odiaMode ? odiaFallbacks : hinglishFallbacks;
+        const systemPrompt = odiaMode
+          ? "Reply naturally in Odia/Odia-Hinglish. Be respectful, calm, normal, and to-the-point. Married 3-4 years, no romantic pet names or flirting. Never invent playing card names."
+          : "Reply naturally in Roman Hindi (Hinglish) with occasional simple English. Be respectful, calm, normal, and to-the-point (married 3-4 years, no romantic pet names like jaan/baby/rani or flirting). Never invent playing card names.";
 
-        try {
-          const payload = {
-            contents: [{ parts: [{ text: userText }] }],
-            systemInstruction: {
-              parts: [{
-                text: odiaMode
-                  ? "You are 'My Lifeline', a spouse married for 3-4 years chatting on WhatsApp. Reply briefly (1 short line) in calm, respectful, normal, to-the-point Odia-Hinglish. Do NOT use romantic pet names (no jaan, baby, love, rani, dhana). Do not mention being an AI. IMPORTANT: Never invent or guess playing card names on your own."
-                  : "You are 'My Lifeline', a spouse married for 3-4 years chatting on WhatsApp. Reply briefly (1 short line) in calm, respectful, normal, to-the-point Roman Hindi (Hinglish) with occasional casual English. Do NOT use romantic pet names (no jaan, baby, love, rani, dhana). Do not switch to Odia unless the user explicitly writes in Odia. Do not mention being an AI. IMPORTANT: Never invent or guess playing card names on your own."
-              }]
+        const history = lifelineMsgs
+          .filter((m) => m.text && m.type !== "date")
+          .slice(-8)
+          .map((m) => ({
+            role: m.dir === "out" ? "user" : "model",
+            parts: [{ text: m.text }]
+          }));
+
+        const endpoint = proxyUrl
+          ? proxyUrl
+          : apiKey
+            ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`
+            : null;
+
+        if (endpoint) {
+          try {
+            const res = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                contents: history.concat([{ role: "user", parts: [{ text: userText }] }])
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+              if (reply) return reply;
             }
-          };
-          const res = await fetch(apiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) throw new Error("API error");
-          const data = await res.json();
-          const reply = data && data.candidates && data.candidates[0] &&
-                        data.candidates[0].content && data.candidates[0].content.parts &&
-                        data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-          return reply ? reply.trim() : fallbacks[Math.floor(Math.random() * fallbacks.length)];
-        } catch (e) {
-          return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+          } catch (_) {}
         }
+
+        if (odiaMode) return "Haan, sunauchi. Kaha katha?";
+        if (/good morning|gud morning/i.test(userText)) return "Good morning, sab thik hai na?";
+        if (/good evening|gud evening/i.test(userText)) return "Good evening, aaj ka kaam ho gaya?";
+        if (/hi|hello/i.test(userText)) return "Haan, boliye kya baat hai?";
+        if (/khana|dinner|lunch/i.test(userText)) return "Haan, thik hai. Aapne khaya?";
+        return "Thik hai, samajh gaya. Aage bataiye.";
       }
 
-      /* ---------- Send Message Flow ---------- */
-      function handleSend() {
-        try {
-          const input = document.getElementById("msgInput");
-          if (!input) return;
-          const text = input.value.trim();
-          if (!text) {
-            showToast("Voice note not available in demo");
-            return;
-          }
+      async function handleSend() {
+        const input = document.getElementById("msgInput");
+        const text = (input.value || "").trim();
+        if (!text) return;
+        input.value = "";
+        updateSendIcon();
 
-          messages.push({
-            type: "text",
-            sender: "me",
-            text: text,
-            time: getNowTime()
-          });
-          saveMessages();
-          renderMessages();
+        lifelineMsgs.push({ dir: "out", text, time: formatTimeNow() });
+        safeSet(STORAGE_CHATS, JSON.stringify(lifelineMsgs));
+        renderMessages();
 
-          input.value = "";
-          updateInputIcons();
+        const statusEl = document.getElementById("activeStatus");
+        statusEl.textContent = "typing...";
 
-          // Check Secret Reveal FIRST — skip Gemini API completely when triggered
-          if (shouldTriggerReveal(text)) {
-            const armed = safeGet(QUEUE_KEY, "").trim();
-            runRevealSequence(armed);
-            return;
-          }
-
-          // Normal realistic typing + Gemini reply
-          setStatus("online", false);
-          setTimeout(function () {
-            setStatus("typing...", true);
-            fetchGeminiReply(text).then(function (reply) {
-              setTimeout(function () {
-                addIncomingMessage(reply);
-                setStatus("online", false);
-              }, 900);
-            });
+        if (matchesRevealTrigger(text)) {
+          const card = safeGet(STORAGE_REVEAL, "").trim();
+          localStorage.removeItem(STORAGE_REVEAL);
+          updateArmedStatus();
+          setTimeout(() => {
+            lifelineMsgs.push({ dir: "in", text: "Achha, dekhte hain kya aata hai.", time: formatTimeNow() });
+            renderMessages();
           }, 550);
-        } catch (e) {}
+          setTimeout(() => {
+            lifelineMsgs.push({ dir: "in", text: `${card} — yahi hai na?`, time: formatTimeNow() });
+            safeSet(STORAGE_CHATS, JSON.stringify(lifelineMsgs));
+            renderMessages();
+            statusEl.textContent = "online";
+          }, 1350);
+          return;
+        }
+
+        const reply = await fetchGeminiReply(text);
+        lifelineMsgs.push({ dir: "in", text: reply, time: formatTimeNow() });
+        safeSet(STORAGE_CHATS, JSON.stringify(lifelineMsgs));
+        renderMessages();
+        statusEl.textContent = "online";
       }
 
-      function updateInputIcons() {
-        try {
-          const input = document.getElementById("msgInput");
-          const cam = document.getElementById("cameraBtn");
-          const mic = document.getElementById("micIcon");
-          const send = document.getElementById("sendIcon");
-          if (!input) return;
-          const hasText = input.value.trim().length > 0;
-          if (cam) cam.style.display = hasText ? "none" : "flex";
-          if (mic) mic.style.display = hasText ? "none" : "block";
-          if (send) send.style.display = hasText ? "block" : "none";
-        } catch (e) {}
+      function updateSendIcon() {
+        const input = document.getElementById("msgInput");
+        const cam = document.getElementById("chatCameraBtn");
+        const sendBtn = document.getElementById("sendBtn");
+        const hasText = Boolean(input && input.value.trim());
+        if (cam) cam.style.display = hasText ? "none" : "inline-flex";
+        if (sendBtn) sendBtn.textContent = hasText ? "➤" : "🎤";
       }
 
-      /* ---------- Modal & DP Manager ---------- */
-      function updateQueueBadge() {
+      function toggleFullscreen() {
         try {
-          const badge = document.getElementById("queueStatusBadge");
-          if (!badge) return;
-          const armed = safeGet(QUEUE_KEY, "").trim();
-          const trigger = safeGet(TRIGGER_KEY, "").trim();
-          if (armed) {
-            badge.classList.add("armed");
-            badge.textContent = trigger
-              ? 'Armed: ' + armed + ' (trigger: "' + trigger + '")'
-              : "Armed: " + armed + " (Smart Context Mode)";
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.().catch(() => {});
           } else {
-            badge.classList.remove("armed");
-            badge.textContent = "No card armed";
+            document.exitFullscreen?.().catch(() => {});
           }
-        } catch (e) {}
+        } catch (_) {}
       }
 
-      function renderDPManager() {
-        try {
-          const container = document.getElementById("dpManagerList");
-          if (!container) return;
-          let html = "";
-          DP_CONTACTS.forEach(function (c, idx) {
-            const hasDp = !!customDPs[c.name];
-            html +=
-              '<div class="dp-row">' +
-                '<div class="dp-thumb" style="background:' + c.color + ';">' +
-                  renderAvatarHtml(c.name, c.initials) +
-                "</div>" +
-                '<div class="dp-name">' + escapeHtml(c.name) + "</div>" +
-                '<label class="dp-btn-upload" for="dpFile' + idx + '">Upload</label>' +
-                '<input type="file" accept="image/*" id="dpFile' + idx + '" data-contact="' + escapeHtml(c.name) + '" style="display:none;" />' +
-                (hasDp
-                  ? '<button class="dp-btn-remove" data-remove="' + escapeHtml(c.name) + '">Remove</button>'
-                  : "") +
-              "</div>";
-          });
-          container.innerHTML = html;
+      function updateArmedStatus() {
+        const card = safeGet(STORAGE_REVEAL, "").trim();
+        const trig = safeGet(STORAGE_TRIGGER, "").trim();
+        const box = document.getElementById("armedStatus");
+        if (!box) return;
+        box.textContent = card
+          ? `Armed: ${card} (trigger: "${trig || "Smart Context Mode"}")`
+          : "No card currently armed.";
+      }
 
-          container.querySelectorAll('input[type="file"]').forEach(function (fileInput) {
-            fileInput.addEventListener("change", function (ev) {
-              const file = ev.target.files && ev.target.files[0];
-              const contactName = fileInput.getAttribute("data-contact");
-              if (!file || !contactName) return;
-              const reader = new FileReader();
-              reader.onload = function (loadEv) {
-                try {
-                  customDPs[contactName] = loadEv.target.result;
-                  saveDPs();
-                  renderDPManager();
-                  renderChatList();
-                  updateHeaderAvatar();
-                  showToast("Updated photo for " + contactName);
-                } catch (err) {
-                  showToast("Could not save image (too large)");
-                }
-              };
-              reader.readAsDataURL(file);
-            });
-          });
+      function renderDpManager() {
+        const wrap = document.getElementById("dpManagerList");
+        if (!wrap) return;
+        const targets = REAL_CONTACTS.filter((c) => DP_TARGETS.includes(c.id));
+        wrap.innerHTML = targets.map((c) => `
+          <div class="dp-item">
+            <div class="dp-left">
+              <div class="avatar dp-mini">${renderDpHtml(c)}</div>
+              <span style="font-size:14px;font-weight:500;">${c.name}</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-primary" style="padding:6px 10px;" data-upload="${c.id}">Upload</button>
+              <button class="btn btn-neutral" style="padding:6px 10px;" data-clear="${c.id}">Remove</button>
+            </div>
+          </div>
+        `).join("");
 
-          container.querySelectorAll(".dp-btn-remove").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-              const contactName = btn.getAttribute("data-remove");
-              if (!contactName) return;
-              delete customDPs[contactName];
-              saveDPs();
-              renderDPManager();
-              renderChatList();
-              updateHeaderAvatar();
-              showToast("Removed photo for " + contactName);
-            });
+        wrap.querySelectorAll("[data-upload]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            pendingDpContactId = btn.getAttribute("data-upload");
+            document.getElementById("dpFileInput").click();
           });
-        } catch (e) {}
+        });
+        wrap.querySelectorAll("[data-clear]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-clear");
+            delete customDps[id];
+            safeSet(STORAGE_DPS, JSON.stringify(customDps));
+            renderDpManager();
+            renderChatList();
+          });
+        });
       }
 
       function openModal() {
-        try {
-          const cardEl = document.getElementById("secretCardInput");
-          const trigEl = document.getElementById("triggerWordInput");
-          const modal = document.getElementById("secretModal");
-          if (cardEl) cardEl.value = safeGet(QUEUE_KEY, "");
-          if (trigEl) trigEl.value = safeGet(TRIGGER_KEY, "");
-          updateQueueBadge();
-          renderDPManager();
-          if (modal) modal.classList.add("open");
-        } catch (e) {}
+        document.getElementById("secretCardInput").value = safeGet(STORAGE_REVEAL, "");
+        document.getElementById("triggerInput").value = safeGet(STORAGE_TRIGGER, "");
+        document.getElementById("geminiKeyInput").value = safeGet(STORAGE_API_KEY, "");
+        document.getElementById("proxyUrlInput").value = safeGet(STORAGE_PROXY_URL, "");
+        updateArmedStatus();
+        renderDpManager();
+        document.getElementById("secretModal").classList.add("open");
       }
 
-      function closeModal() {
-        try {
-          const modal = document.getElementById("secretModal");
-          if (modal) modal.classList.remove("open");
-        } catch (e) {}
+      function syncViewport() {
+        const chatScreen = document.getElementById("chat-screen");
+        if (!chatScreen || !chatScreen.classList.contains("open")) return;
+        const vv = window.visualViewport;
+        if (vv) {
+          chatScreen.style.height = `${vv.height}px`;
+          chatScreen.style.top = `${vv.offsetTop}px`;
+        }
       }
 
-      /* ---------- Safe App Initialization ---------- */
-      document.addEventListener("DOMContentLoaded", function () {
-        try {
-          loadState();
+      document.addEventListener("DOMContentLoaded", () => {
+        renderChatList();
+        updateSendIcon();
+
+        document.getElementById("searchInput").addEventListener("input", (e) => {
+          searchQuery = e.target.value || "";
           renderChatList();
-          updateHeaderAvatar();
+        });
+        document.querySelectorAll(".chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            document.querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
+            chip.classList.add("active");
+            activeFilter = chip.getAttribute("data-filter") || "all";
+            renderChatList();
+          });
+        });
+
+        document.getElementById("backBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          document.getElementById("chat-screen").classList.remove("open");
+          renderChatList();
+        });
+
+        document.getElementById("openModalFromTitle").addEventListener("click", openModal);
+        document.getElementById("chatMenuBtn").addEventListener("click", openModal);
+        document.getElementById("homeMenuBtn").addEventListener("click", openModal);
+        document.getElementById("closeModalBtn").addEventListener("click", () => {
+          document.getElementById("secretModal").classList.remove("open");
+        });
+
+        document.getElementById("videoBtn").addEventListener("dblclick", toggleFullscreen);
+        document.getElementById("homeCameraBtn").addEventListener("dblclick", toggleFullscreen);
+        document.getElementById("chatCameraBtn").addEventListener("dblclick", toggleFullscreen);
+        document.getElementById("fullscreenBtn").addEventListener("click", toggleFullscreen);
+
+        document.getElementById("armBtn").addEventListener("click", () => {
+          const card = document.getElementById("secretCardInput").value.trim();
+          const trig = document.getElementById("triggerInput").value.trim();
+          if (card) safeSet(STORAGE_REVEAL, card);
+          else localStorage.removeItem(STORAGE_REVEAL);
+          if (trig) safeSet(STORAGE_TRIGGER, trig);
+          else localStorage.removeItem(STORAGE_TRIGGER);
+          updateArmedStatus();
+        });
+
+        document.getElementById("clearQueueBtn").addEventListener("click", () => {
+          localStorage.removeItem(STORAGE_REVEAL);
+          localStorage.removeItem(STORAGE_TRIGGER);
+          document.getElementById("secretCardInput").value = "";
+          document.getElementById("triggerInput").value = "";
+          updateArmedStatus();
+        });
+
+        document.getElementById("resetChatBtn").addEventListener("click", () => {
+          lifelineMsgs = DEFAULT_LIFELINE_MSGS.slice();
+          safeSet(STORAGE_CHATS, JSON.stringify(lifelineMsgs));
           renderMessages();
-          updateQueueBadge();
+        });
 
-          const backBtn = document.getElementById("backBtn");
-          if (backBtn) backBtn.addEventListener("click", goHome);
+        document.getElementById("saveAiBtn").addEventListener("click", () => {
+          const key = document.getElementById("geminiKeyInput").value.trim();
+          const proxy = document.getElementById("proxyUrlInput").value.trim();
+          if (key) safeSet(STORAGE_API_KEY, key); else localStorage.removeItem(STORAGE_API_KEY);
+          if (proxy) safeSet(STORAGE_PROXY_URL, proxy); else localStorage.removeItem(STORAGE_PROXY_URL);
+          alert("AI settings saved.");
+        });
 
-          const homeMenuBtn = document.getElementById("homeMenuBtn");
-          if (homeMenuBtn) homeMenuBtn.addEventListener("click", openModal);
-
-          const chatMenuBtn = document.getElementById("chatMenuBtn");
-          if (chatMenuBtn) chatMenuBtn.addEventListener("click", openModal);
-
-          const headerProfile = document.getElementById("headerProfile");
-          if (headerProfile) headerProfile.addEventListener("click", openModal);
-
-          const closeModalBtn = document.getElementById("closeModalBtn");
-          if (closeModalBtn) closeModalBtn.addEventListener("click", closeModal);
-
-          const secretModal = document.getElementById("secretModal");
-          if (secretModal) {
-            secretModal.addEventListener("click", function (e) {
-              if (e.target === e.currentTarget) closeModal();
-            });
-          }
-
-          const saveQueueBtn = document.getElementById("saveQueueBtn");
-          if (saveQueueBtn) {
-            saveQueueBtn.addEventListener("click", function () {
-              const cardVal = (document.getElementById("secretCardInput").value || "").trim();
-              const trigVal = (document.getElementById("triggerWordInput").value || "")
-                .split(",")
-                .map(function (s) { return s.trim(); })
-                .filter(Boolean)
-                .join(", ");
-
-              if (cardVal) safeSet(QUEUE_KEY, cardVal);
-              else safeRemove(QUEUE_KEY);
-
-              if (trigVal) safeSet(TRIGGER_KEY, trigVal);
-              else safeRemove(TRIGGER_KEY);
-
-              revealInProgress = false;
-              updateQueueBadge();
-              closeModal();
-              showToast(cardVal ? "Card queued silently!" : "Queue cleared");
-            });
-          }
-
-          const clearQueueBtn = document.getElementById("clearQueueBtn");
-          if (clearQueueBtn) {
-            clearQueueBtn.addEventListener("click", function () {
-              safeRemove(QUEUE_KEY);
-              safeRemove(TRIGGER_KEY);
-              document.getElementById("secretCardInput").value = "";
-              document.getElementById("triggerWordInput").value = "";
-              updateQueueBadge();
-              showToast("Queue cleared");
-            });
-          }
-
-          const resetChatBtn = document.getElementById("resetChatBtn");
-          if (resetChatBtn) {
-            resetChatBtn.addEventListener("click", function () {
-              messages = DEFAULT_MESSAGES.slice();
-              saveMessages();
-              renderMessages();
-              closeModal();
-              showToast("Chat history reset");
-            });
-          }
-
-          const sendBtn = document.getElementById("sendBtn");
-          if (sendBtn) sendBtn.addEventListener("click", handleSend);
-
-          const msgInput = document.getElementById("msgInput");
-          if (msgInput) {
-            msgInput.addEventListener("input", updateInputIcons);
-            msgInput.addEventListener("focus", function () {
-              window.scrollTo(0, 0);
-              syncChatViewport();
-              setTimeout(function () {
-                window.scrollTo(0, 0);
-                syncChatViewport();
-                const area = document.getElementById("messages-container");
-                if (area) area.scrollTop = area.scrollHeight;
-              }, 120);
-            });
-            msgInput.addEventListener("keydown", function (e) {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                handleSend();
-              }
-            });
-          }
-
-          try {
-            if (window.visualViewport) {
-              window.visualViewport.addEventListener("resize", syncChatViewport);
-              window.visualViewport.addEventListener("scroll", syncChatViewport);
+        document.getElementById("dpFileInput").addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file || !pendingDpContactId) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            customDps[pendingDpContactId] = reader.result;
+            safeSet(STORAGE_DPS, JSON.stringify(customDps));
+            renderDpManager();
+            renderChatList();
+            const active = REAL_CONTACTS.find((c) => c.id === pendingDpContactId);
+            if (active?.isLifeline) {
+              document.getElementById("activeDp").innerHTML = renderDpHtml(active);
             }
-            window.addEventListener("resize", syncChatViewport);
-          } catch (e) {}
-        } catch (err) {
-          // Safeguard against unexpected runtime errors
+          };
+          reader.readAsDataURL(file);
+          e.target.value = "";
+        });
+
+        const msgInput = document.getElementById("msgInput");
+        msgInput.addEventListener("input", updateSendIcon);
+        msgInput.addEventListener("focus", () => {
+          window.scrollTo(0, 0);
+          syncViewport();
+          setTimeout(() => {
+            const c = document.getElementById("messages-container");
+            if (c) c.scrollTop = c.scrollHeight;
+          }, 150);
+        });
+        msgInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); handleSend(); }
+        });
+        document.getElementById("sendBtn").addEventListener("click", handleSend);
+
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", syncViewport);
+          window.visualViewport.addEventListener("scroll", syncViewport);
         }
       });
     })();
   </script>
 </body>
 </html>
-```
