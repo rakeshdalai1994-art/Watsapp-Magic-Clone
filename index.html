@@ -1,892 +1,477 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>WhatsApp - My Lifeline</title>
-  <style>
-    :root {
-      --wa-green: #008069;
-      --wa-green-bright: #00a884;
-      --wa-bg: #ffffff;
-      --wa-surface: #f0f2f5;
-      --wa-border: #e9edef;
-      --wa-text: #111b21;
-      --wa-muted: #667781;
-      --wa-out: #1d4e68;
-      --wa-in: #ffffff;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--wa-bg);
-      color: var(--wa-text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    .app-shell {
-      position: relative;
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: var(--wa-bg);
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #d1d7db; display: flex; justify-content: center; height: 100vh; overflow: hidden; }
+        .app { width: 100%; max-width: 480px; height: 100vh; background: #ffffff; display: flex; flex-direction: column; position: relative; box-shadow: 0 4px 16px rgba(0,0,0,0.18); }
 
-    /* HOME SCREEN */
-    #home-screen {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      background: var(--wa-bg);
-      z-index: 10;
-    }
-    .home-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: max(12px, env(safe-area-inset-top)) 16px 8px;
-      background: var(--wa-bg);
-      flex-shrink: 0;
-    }
-    .home-title {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--wa-green);
-      letter-spacing: -0.3px;
-    }
-    .home-actions { display: flex; align-items: center; gap: 18px; color: var(--wa-text); flex-shrink: 0; }
-    .icon-btn {
-      background: none;
-      border: none;
-      color: inherit;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 4px;
-      flex-shrink: 0;
-    }
-    .rupee-circle {
-      width: 22px; height: 22px; border-radius: 50%;
-      border: 1.8px solid currentColor; font-size: 12px; font-weight: 700;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
-    .search-wrap { padding: 4px 14px 8px; flex-shrink: 0; }
-    .search-pill {
-      display: flex; align-items: center; gap: 10px;
-      background: var(--wa-surface); border-radius: 24px;
-      padding: 9px 14px; color: var(--wa-muted); font-size: 14px;
-    }
-    .search-pill input {
-      border: none; background: transparent; outline: none;
-      width: 100%; font-size: 14px; color: var(--wa-text);
-    }
-    .chips-row {
-      display: flex; gap: 8px; padding: 2px 14px 10px;
-      overflow-x: auto; scrollbar-width: none; flex-shrink: 0;
-    }
-    .chips-row::-webkit-scrollbar { display: none; }
-    .chip {
-      border: none; border-radius: 18px; padding: 6px 12px;
-      font-size: 13px; font-weight: 500; white-space: nowrap;
-      background: var(--wa-surface); color: var(--wa-muted); cursor: pointer;
-    }
-    .chip.active { background: #d9fdd3; color: #005c4b; font-weight: 600; }
+        /* Chat List View */
+        .list-view { display: flex; flex-direction: column; height: 100%; }
+        .top-header { padding: 14px 16px 8px; display: flex; justify-content: space-between; align-items: center; background: #fff; }
+        .top-header h1 { font-size: 24px; color: #1d9a6c; font-weight: 700; letter-spacing: -0.3px; }
+        .top-actions { display: flex; gap: 16px; align-items: center; color: #111b21; font-size: 20px; }
+        .icon-btn { background: none; border: none; cursor: pointer; font-size: 20px; color: #111b21; padding: 4px; }
 
-    #chat-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 92px; }
-    .chat-row {
-      display: flex; align-items: center; gap: 12px;
-      min-height: 70px; padding: 10px 16px; cursor: pointer;
-      position: relative; overflow: hidden; background: var(--wa-bg);
-    }
-    .chat-row:active { background: #f5f6f6; }
-    .avatar {
-      width: 48px; height: 48px; border-radius: 50%; flex: 0 0 48px;
-      display: flex; align-items: center; justify-content: center;
-      color: #fff; font-weight: 700; font-size: 15px; overflow: hidden;
-      background: #008069;
-    }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .chat-meta {
-      flex: 1 1 0; min-width: 0; overflow: hidden;
-      border-bottom: 1px solid #f0f2f5; padding-bottom: 10px;
-    }
-    .chat-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .chat-name { font-size: 15.5px; font-weight: 600; color: var(--wa-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .chat-time { font-size: 11.5px; color: var(--wa-muted); flex-shrink: 0; }
-    .chat-time.unread { color: var(--wa-green-bright); font-weight: 600; }
-    .chat-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 3px; }
-    .chat-preview { font-size: 13.5px; color: var(--wa-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-    .badge-wrap { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .unread-badge {
-      min-width: 20px; height: 20px; border-radius: 10px; padding: 0 6px;
-      background: #25d366; color: #fff; font-size: 11px; font-weight: 700;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
-    .fab-btn {
-      position: fixed; right: 16px; bottom: 78px; width: 54px; height: 54px;
-      border-radius: 16px; border: none; background: var(--wa-green-bright);
-      color: #fff; font-size: 26px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-      cursor: pointer; z-index: 15;
-    }
-    .bottom-nav {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      border-top: 1px solid var(--wa-border); background: var(--wa-bg);
-      padding: 6px 0 max(8px, env(safe-area-inset-bottom)); flex-shrink: 0; z-index: 15;
-    }
-    .nav-item {
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11.5px; color: var(--wa-muted); position: relative;
-    }
-    .nav-item.active { color: var(--wa-text); font-weight: 600; }
-    .nav-pill { padding: 2px 14px; border-radius: 14px; }
-    .nav-item.active .nav-pill { background: #d9fdd3; color: #005c4b; }
-    .nav-count {
-      position: absolute; top: 1px; right: calc(50% - 26px);
-      background: #25d366; color: #fff;
-      font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px;
-    }
+        .search-wrap { padding: 6px 14px 10px; background: #fff; }
+        .search-box { background: #f0f2f5; border-radius: 24px; padding: 9px 14px; display: flex; align-items: center; gap: 10px; color: #54656f; font-size: 14px; }
+        .search-box input { border: none; background: transparent; outline: none; width: 100%; font-size: 14.5px; color: #111b21; }
 
-    /* ACTIVE CHAT SCREEN */
-    #chat-screen {
-      position: fixed;
-      inset: 0;
-      display: none;
-      flex-direction: column;
-      background: #145374;
-      z-index: 30;
-      overflow: hidden;
-    }
-    #chat-screen.open { display: flex; }
-    .chat-header {
-      flex: 0 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      min-height: 58px;
-      padding: max(8px, env(safe-area-inset-top)) 10px 8px;
-      background: var(--wa-bg); color: var(--wa-text);
-      border-bottom: 1px solid var(--wa-border); z-index: 40;
-    }
-    .chat-header-left {
-      display: flex; align-items: center; gap: 8px;
-      flex: 1 1 auto; min-width: 0; cursor: pointer;
-    }
-    .chat-header-dp {
-      width: 38px; height: 38px; border-radius: 50%; overflow: hidden;
-      background: #008069; color: #fff; display: flex; align-items: center;
-      justify-content: center; font-weight: 700; flex-shrink: 0;
-    }
-    .chat-header-dp img { width: 100%; height: 100%; object-fit: cover; }
-    .chat-header-title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .chat-header-sub { font-size: 12px; color: var(--wa-muted); }
-    .chat-header-actions { display: flex; align-items: center; gap: 12px; padding-right: 4px; flex-shrink: 0; }
+        .filters { display: flex; gap: 8px; padding: 0 14px 10px; overflow-x: auto; background: #fff; scrollbar-width: none; }
+        .filters::-webkit-scrollbar { display: none; }
+        .chip { background: #f0f2f5; color: #54656f; border: none; border-radius: 18px; padding: 6px 12px; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+        .chip.active { background: #d9fdd3; color: #075e54; font-weight: 600; }
 
-    .messages-area {
-      flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 10px 18px;
-      background-color: #165a7e;
-      background-image:
-        linear-gradient(135deg, rgba(255,255,255,0.06) 25%, transparent 25%),
-        linear-gradient(225deg, rgba(255,255,255,0.06) 25%, transparent 25%);
-      background-position: 0 0, 28px 0;
-      background-size: 56px 56px;
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .date-pill {
-      align-self: center; background: rgba(17,27,33,0.55); color: #fff;
-      font-size: 11.5px; padding: 4px 10px; border-radius: 8px; margin: 4px 0;
-    }
-    .msg-row { display: flex; flex-direction: column; max-width: 82%; }
-    .msg-row.in { align-self: flex-start; }
-    .msg-row.out { align-self: flex-end; }
-    .bubble {
-      padding: 7px 10px; border-radius: 10px; font-size: 14.5px; line-height: 1.38;
-      box-shadow: 0 1px 1px rgba(0,0,0,0.12); word-wrap: break-word;
-    }
-    .msg-row.in .bubble { background: var(--wa-in); color: var(--wa-text); border-top-left-radius: 2px; }
-    .msg-row.out .bubble { background: var(--wa-out); color: #fff; border-top-right-radius: 2px; }
-    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 4px; font-size: 10.5px; margin-top: 2px; opacity: 0.78; }
+        .chat-list { flex: 1; overflow-y: auto; }
+        .chat-item { display: flex; align-items: center; gap: 12px; padding: 11px 16px; cursor: pointer; transition: background 0.12s; }
+        .chat-item:hover { background: #f5f6f6; }
+        .avatar { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 17px; }
+        .chat-meta { flex: 1; min-width: 0; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; }
+        .chat-row-1 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; }
+        .chat-name { font-size: 15.5px; font-weight: 600; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-time { font-size: 11.5px; color: #667781; flex-shrink: 0; margin-left: 8px; }
+        .chat-time.unread-time { color: #1ea866; font-weight: 600; }
+        .chat-row-2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .chat-preview { font-size: 13.5px; color: #54656f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .badge { background: #25d366; color: #fff; font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
 
-    .input-bar-wrap {
-      flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
-      padding: 6px 8px max(6px, env(safe-area-inset-bottom)); background: transparent; z-index: 40;
-    }
-    .input-pill {
-      flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
-      background: var(--wa-bg); border-radius: 24px; padding: 4px 10px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
-    }
-    .input-pill input {
-      flex: 1; min-width: 0; border: none; outline: none;
-      font-size: 15px; padding: 6px 2px; color: var(--wa-text); background: transparent;
-    }
-    .send-btn {
-      width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%;
-      border: none; background: var(--wa-green-bright); color: #fff;
-      display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.22);
-    }
+        .fab { position: absolute; right: 18px; bottom: 74px; width: 54px; height: 54px; border-radius: 16px; background: #25d366; color: #fff; border: none; font-size: 24px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
 
-    /* MODAL */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
-      display: none; align-items: flex-end; justify-content: center; z-index: 90;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%; max-width: 520px; max-height: 88dvh; overflow-y: auto;
-      background: #fff; border-radius: 20px 20px 0 0; padding: 18px 16px 26px;
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-head h3 { font-size: 17px; color: var(--wa-green); }
-    .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--wa-muted); margin: 10px 0 4px; text-transform: uppercase; }
-    .field-input { width: 100%; padding: 10px 12px; border: 1px solid #d1d7db; border-radius: 10px; font-size: 14px; }
-    .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .btn { padding: 10px; border: none; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .btn-primary { background: var(--wa-green-bright); color: #fff; }
-    .btn-neutral { background: #eef1f4; color: var(--wa-text); }
-    .btn-danger { background: #fde8e8; color: #b42318; }
-    .armed-box { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #e7f8ef; color: #0b5d3b; font-size: 13px; }
-    .dp-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f2f5; }
-    .dp-left { display: flex; align-items: center; gap: 10px; }
-    .dp-mini { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #008069; }
-  </style>
+        .bottom-nav { display: flex; justify-content: space-around; padding: 8px 0 10px; border-top: 1px solid #e9edef; background: #fff; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11.5px; color: #54656f; font-weight: 500; }
+        .nav-item.active { color: #111b21; font-weight: 700; }
+        .nav-pill { background: #d9fdd3; color: #075e54; padding: 2px 14px; border-radius: 14px; font-size: 14px; }
+
+        /* Chat Room View */
+        .room-view { display: none; flex-direction: column; height: 100%; background: #efeae2; }
+        .room-header { background: #075e54; color: #fff; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; z-index: 5; }
+        .room-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .back-btn { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; padding: 2px 6px; }
+        .room-title-wrap { min-width: 0; }
+        .room-name { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .room-status { font-size: 12px; color: #d9fdd3; }
+
+        .messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background-image: radial-gradient(#d4cdc4 1px, transparent 1px); background-size: 20px 20px; }
+        .msg { padding: 8px 12px; border-radius: 8px; max-width: 84%; font-size: 14.5px; line-height: 1.45; word-wrap: break-word; white-space: pre-line; box-shadow: 0 1px 1px rgba(0,0,0,0.1); }
+        .sent { background: #d9fdd3; align-self: flex-end; border-top-right-radius: 0; }
+        .received { background: #fff; align-self: flex-start; border-top-left-radius: 0; }
+        .msg-time { font-size: 10.5px; color: #667781; float: right; margin-left: 8px; margin-top: 4px; }
+        .err-box { font-size: 12px; color: #b71c1c; background: #ffebee; padding: 7px 10px; border-radius: 6px; align-self: center; max-width: 95%; }
+
+        .input-bar { padding: 8px 10px; background: #f0f2f5; display: flex; gap: 8px; align-items: center; }
+        .input-bar input { flex: 1; padding: 10px 15px; border: none; border-radius: 22px; outline: none; font-size: 15px; background: #fff; }
+        .send-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: #00a884; color: #fff; font-size: 17px; cursor: pointer; }
+
+        /* Modal */
+        .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); justify-content: center; align-items: center; z-index: 50; }
+        .modal { background: #fff; width: 92%; max-width: 370px; border-radius: 12px; padding: 18px; }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .modal-head h3 { font-size: 17px; color: #075e54; }
+        .modal label { display: block; font-size: 12.5px; font-weight: 600; color: #333; margin-bottom: 5px; }
+        .modal input, .modal textarea { width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 6px; margin-bottom: 12px; font-size: 13.5px; font-family: inherit; }
+        .save-btn { width: 100%; padding: 11px; border: none; border-radius: 6px; background: #00a884; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+        .save-msg { font-size: 12px; color: #075e54; margin-top: 8px; text-align: center; }
+    </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- HOME SCREEN -->
-    <section id="home-screen">
-      <header class="home-header">
-        <div class="home-title">WhatsApp</div>
-        <div class="home-actions">
-          <button class="icon-btn" title="Payments"><span class="rupee-circle">₹</span></button>
-          <button class="icon-btn" id="homeCameraBtn" title="Camera (Double-tap Status Bar Check)">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          </button>
-          <button class="icon-btn" id="homeMenuBtn" title="Options">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-          </button>
-        </div>
-      </header>
-
-      <div class="search-wrap">
-        <div class="search-pill">
-          <span>🔍</span>
-          <input id="searchInput" type="text" placeholder="Ask Meta AI or Search" />
-        </div>
-      </div>
-
-      <div class="chips-row">
-        <button class="chip active" data-filter="all">All</button>
-        <button class="chip" data-filter="unread">Unread 93</button>
-        <button class="chip" data-filter="favorites">Favorites</button>
-        <button class="chip" data-filter="groups">Groups 6</button>
-        <button class="chip" data-filter="communities">Communities</button>
-      </div>
-
-      <div id="chat-list"></div>
-
-      <button class="fab-btn" id="fabBtn" title="New Chat">+</button>
-
-      <nav class="bottom-nav">
-        <div class="nav-item active"><span class="nav-count">93</span><span class="nav-pill">💬</span><span>Chats</span></div>
-        <div class="nav-item"><span class="nav-pill">◎</span><span>Updates</span></div>
-        <div class="nav-item"><span class="nav-pill">👥</span><span>Communities</span></div>
-        <div class="nav-item"><span class="nav-pill">📞</span><span>Calls</span></div>
-      </nav>
-    </section>
-
-    <!-- ACTIVE CHAT SCREEN -->
-    <section id="chat-screen">
-      <header class="chat-header">
-        <div class="chat-header-left" id="openModalFromTitle">
-          <button class="icon-btn" id="backBtn" aria-label="Back">←</button>
-          <div class="chat-header-dp" id="activeDp">ML</div>
-          <div style="min-width:0;">
-            <div class="chat-header-title" id="activeName">My Lifeline</div>
-            <div class="chat-header-sub" id="activeStatus">online</div>
-          </div>
-        </div>
-        <div class="chat-header-actions">
-          <button class="icon-btn" id="videoBtn" title="Double-tap Status Bar Check">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><polygon points="22 7 16 12 22 17 22 7"/></svg>
-          </button>
-          <button class="icon-btn" id="callBtn" title="Call">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          </button>
-          <button class="icon-btn" id="chatMenuBtn" title="Secret Reveal & DPs">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-          </button>
-        </div>
-      </header>
-
-      <div class="messages-area" id="messages-container"></div>
-
-      <div class="input-bar-wrap">
-        <div class="input-pill">
-          <button class="icon-btn" id="emojiBtn">☺️</button>
-          <input id="msgInput" type="text" placeholder="Message" autocomplete="off" />
-          <button class="icon-btn" id="attachBtn">📎</button>
-          <button class="icon-btn" id="payBtn"><span class="rupee-circle" style="width:19px;height:19px;font-size:11px;">₹</span></button>
-          <button class="icon-btn" id="chatCameraBtn" title="Double-tap Status Bar Check">📷</button>
-        </div>
-        <button class="send-btn" id="sendBtn" aria-label="Send">🎤</button>
-      </div>
-    </section>
-
-    <!-- SECRET REVEAL, DPs & GITHUB AI MODAL -->
-    <div class="modal-backdrop" id="secretModal">
-      <div class="modal-card">
-        <div class="modal-head">
-          <h3>Secret Reveal, DPs & AI</h3>
-          <button class="icon-btn" id="closeModalBtn">✕</button>
+<div class="app">
+    <!-- Chat List View -->
+    <div class="list-view" id="listView">
+        <div class="top-header">
+            <h1>WhatsApp</h1>
+            <div class="top-actions">
+                <button class="icon-btn" title="Payments">₹</button>
+                <button class="icon-btn" title="Camera">📷</button>
+                <button class="icon-btn" onclick="openSettings()" title="Secret Reveal - AI Settings">⋮</button>
+            </div>
         </div>
 
-        <label class="field-label">Secret Card / Message</label>
-        <input class="field-input" id="secretCardInput" placeholder="e.g. Spade ka 10" />
-
-        <label class="field-label">Trigger Word (Leave blank for Smart Context Mode)</label>
-        <input class="field-input" id="triggerInput" placeholder="Optional: guess, card, predict" />
-
-        <div class="armed-box" id="armedStatus">No card currently armed.</div>
-
-        <div class="btn-row">
-          <button class="btn btn-primary" id="armBtn">Set / Queue Card</button>
-          <button class="btn btn-neutral" id="clearQueueBtn">Clear Queue</button>
-          <button class="btn btn-danger" id="resetChatBtn">Reset Chat</button>
+        <div class="search-wrap">
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" id="searchInput" placeholder="Ask Meta AI or Search" oninput="renderChatList()">
+            </div>
         </div>
 
-        <label class="field-label" style="margin-top:16px;">AI Connection (For GitHub Pages)</label>
-        <input class="field-input" id="geminiKeyInput" type="password" placeholder="Gemini API Key (stored locally in browser)" />
-        <input class="field-input" id="proxyUrlInput" style="margin-top:6px;" placeholder="Optional Proxy URL (e.g. Cloudflare Worker)" />
-        <div class="btn-row" style="grid-template-columns: 1fr 1fr;">
-          <button class="btn btn-primary" id="saveAiBtn">Save AI Settings</button>
-          <button class="btn btn-neutral" id="fullscreenBtn">Exit Fullscreen / Info</button>
+        <div class="filters">
+            <button class="chip active" onclick="setFilter('all', this)">All</button>
+            <button class="chip" onclick="setFilter('unread', this)">Unread 93</button>
+            <button class="chip" onclick="setFilter('favorites', this)">Favorites</button>
+            <button class="chip" onclick="setFilter('groups', this)">Groups 6</button>
+            <button class="chip" onclick="setFilter('comm', this)">Communities</button>
         </div>
 
-        <label class="field-label" style="margin-top:16px;">Custom Profile Photos</label>
-        <div id="dpManagerList"></div>
-        <input type="file" id="dpFileInput" accept="image/*" style="display:none;" />
-      </div>
+        <div class="chat-list" id="chatList"></div>
+
+        <button class="fab" title="New chat">+</button>
+
+        <div class="bottom-nav">
+            <div class="nav-item active"><span class="nav-pill">💬</span><span>Chats</span></div>
+            <div class="nav-item"><span>◎</span><span>Updates</span></div>
+            <div class="nav-item"><span>👥</span><span>Communities</span></div>
+            <div class="nav-item"><span>📞</span><span>Calls</span></div>
+        </div>
     </div>
-  </div>
 
-  <script>
-    (function () {
-      const STORAGE_CHATS = "wa_real_chats_v20_respectful";
-      const STORAGE_DPS = "wa_custom_dps_v1";
-      const STORAGE_REVEAL = "lifeline_queued_reveal";
-      const STORAGE_TRIGGER = "lifeline_trigger_word";
-      const STORAGE_API_KEY = "lifeline_gemini_api_key";
-      const STORAGE_PROXY_URL = "lifeline_proxy_url";
-
-      const REAL_CONTACTS = [
-        { id: "mmr", name: "🇮🇳🚆MMR signal 🚆🇮🇳", time: "1:36 PM", preview: "~ 😊: Congratulations Ganesh🎉", unread: 2, muted: true, type: "group" },
-        { id: "bajaj", name: "Bajaj Markets", time: "12:15 PM", preview: "Dear Customer, there's an update re...", unread: 1 },
-        { id: "family_time", name: "Its Family Time", time: "12:09 PM", preview: "My Mummy: Hmm", unread: 5, type: "group", fav: true },
-        { id: "rakesh_you", name: "Rakesh (You)", time: "11:46 AM", preview: "✓✓ HTML draft saved" },
-        { id: "hdfc", name: "HDFC Bank Ltd", time: "11:34 AM", preview: "The Insta Loan eligibility details for you...", unread: 2 },
-        { id: "iskcon", name: "ISKCON Bhiwandi", time: "7:40 AM", preview: "🙏 VAIKUNTHA EKADASHI & GITA JAY...", unread: 5 },
-        { id: "hanuman", name: "श्री. बड़ा हनुमान मंदिर भुसावल", time: "7:17 AM", preview: "~ जय सियाराम।🙏🪷💐🌺🌹🌷: जय सिया...", unread: 2, type: "group" },
-        { id: "nothing_off", name: "Nothing Official about it", time: "6:46 AM", preview: "MAHESH: 📷 Photo", unread: 2, type: "group" },
-        { id: "esm_union", name: "ALL INDIA ESM (Signal) UNION", time: "Yesterday", preview: "~ ~♠~: Agar yah kiya h to de denge", unread: 6, type: "group" },
-        { id: "lifeline", name: "My Lifeline", time: "Yesterday", preview: "My Lifeline reacted 😂 to \"Shared a Reel\"", fav: true, isLifeline: true },
-        { id: "my_mummy", name: "My Mummy", time: "Yesterday", preview: "↗ Video call", fav: true },
-        { id: "bada_mummy", name: "Bada Mummy", time: "Yesterday", preview: "✓✓ Shared a YouTube Short", fav: true },
-        { id: "bigbasket", name: "Bigbasket", time: "Yesterday", preview: "₹100/- added to account Hi, ₹100/- has...", unread: 1 },
-        { id: "maa_mangala", name: "Maa Mangala family", time: "Yesterday", preview: "You reacted 😂 to \"Hey bhagwan kn kahiba...", type: "group" },
-        { id: "infinity", name: "infinity Learn by Sri Chaitanya", time: "Yesterday", preview: "Dear Parent, Congratulations! Your child h..." },
-        { id: "cred", name: "CRED", time: "Yesterday", preview: "New smart statement for your HDFC Bank..." },
-        { id: "rasmita", name: "Rasmita Dalai", time: "Yesterday", preview: "📷 Photo" },
-        { id: "hazare", name: "Rakesh. Hazare. SSE. Sir", time: "Yesterday", preview: "📄 AVELI Reconcilation and final variation...." },
-        { id: "srdste", name: "Sr.DSTE.CO BSL", time: "Yesterday", preview: "✓✓ Sir, Perhaps she has cancelled the ticket" },
-        { id: "dste_hq", name: "DSTE HQ BSL", time: "Yesterday", preview: "✓✓ Ok Sir" },
-        { id: "nitesh", name: "Nitesh", time: "Yesterday", preview: "Sir I am coming on Monday for Billing" },
-        { id: "dste_south", name: "Dste.South.sir", time: "Yesterday", preview: "✓✓ pls review it" },
-        { id: "phonepe", name: "PhonePe", time: "Yesterday", preview: "A special Lifetime Free Credit Card just for..." },
-        { id: "sourav", name: "Sourav.Yadav Baba", time: "Yesterday", preview: "Okay brother" },
-        { id: "pranjali", name: "Pranjali Ma'am SSE.store.Office", time: "Yesterday", preview: "✓✓ ok" },
-        { id: "creditoffers", name: "CreditOffers", time: "Yesterday", preview: "Hi Customer, your credit card application f..." },
-        { id: "sanket", name: "Sanket More", time: "Yesterday", preview: "📄 Avengers_Doomsday_Watch_Order.pdf..." },
-        { id: "pathan", name: "Pathan Sir", time: "Yesterday", preview: "✓✓ ok" },
-        { id: "flipkart", name: "Loans on Flipkart", time: "Yesterday", preview: "Dear RAKESH, Pre-approved loan of Rs.5,0..." },
-        { id: "shiprocket", name: "Shiprocket", time: "Yesterday", preview: "Hey Rakesh! Your Goboult order is out for..." },
-        { id: "delhivery", name: "Delhivery Limited", time: "Yesterday", preview: "Hi! Your order 284931202004400 from..." },
-        { id: "milaap", name: "Milaap Social Ventures", time: "12/17/26", preview: "Thank you for your support..." }
-      ];
-
-      const DP_TARGETS = ["lifeline", "my_mummy", "bada_mummy", "family_time"];
-
-      const DEFAULT_LIFELINE_MSGS = [
-        { dir: "out", text: "Video call • 5 min", time: "7:06 PM" },
-        { dir: "out", text: "Video call • 2 min", time: "9:29 PM" },
-        { dir: "out", text: "Instagram Reel • 1:01 (Aditi Dash)", time: "9:40 PM" },
-        { dir: "in", text: "Video call • 6 min", time: "10:11 PM" },
-
-        { type: "date", text: "Yesterday" },
-        { dir: "out", text: "Instagram Reel • 0:26 (Babu Tripathi)", time: "9:30 PM" },
-        { dir: "out", text: "Video call • 1 min", time: "12:57 PM" },
-        { dir: "in", text: "Missed video call", time: "12:57 PM" },
-        { dir: "in", text: "Tame kerebelu phn katideicha", time: "1:00 PM" },
-        { dir: "in", text: "Mu dhariki rakhichi", time: "1:01 PM" },
-        { dir: "in", text: "Mu suaki call karuchi", time: "1:06 PM" },
-        { dir: "out", text: "Ok", time: "1:07 PM" },
-
-        { type: "date", text: "Thursday" },
-        { dir: "in", text: "Rider waiting to deliver Product from ISKCON AWB :1319461429854. Delivery OTP 8535 -XpressBees", time: "11:43 AM" },
-        { dir: "in", text: "Hn karidia", time: "11:48 AM" },
-        { dir: "out", text: "Photo (Meal thali)", time: "7:41 PM" },
-        { dir: "in", text: "Video call • 5 min", time: "9:13 PM" },
-
-        { dir: "out", text: "Confirm karibi", time: "9:02 PM" },
-        { dir: "out", text: "Friend request patheichi", time: "9:02 PM" },
-        { dir: "out", text: "Facebook Reel (950 views • Amit Bikram Parida)", time: "9:07 PM" },
-
-        { dir: "out", text: "Voice note • 0:03", time: "11:45 AM" },
-        { dir: "in", text: "Wow mast heichi ta", time: "12:43 PM" },
-        { dir: "out", text: "Ei dita bhitaru kauta besi bhala laguchi", time: "12:47 PM" },
-        { dir: "out", text: "Photos (+2)", time: "1:17 PM" },
-        { dir: "out", text: "Mate senior sir rakhideichanti gote kama re", time: "1:40 PM" },
-
-        { dir: "out", text: "❤️", time: "7:33 AM" },
-        { dir: "out", text: "My Lifeline • Status: \"Thank you, Papa, for choosing the best partner for me.\" (1:08)", time: "7:33 AM" },
-        { dir: "out", text: "Thanks dr for this beautiful status for me", time: "7:33 AM" },
-        { dir: "in", text: "Good morning baby 😘", time: "9:14 AM" },
-        { dir: "in", text: "You fulfilled every part of this 😍", time: "9:24 AM" },
-        { dir: "in", text: "Thanks dr", time: "9:24 AM" },
-
-        { dir: "out", text: "YouTube Short: Car judgement Driving lessons", time: "8:56 AM" },
-        { dir: "in", text: "Hn yia bi easy way re bujhauchi", time: "11:04 AM" },
-        { dir: "out", text: "Bahut ajib katha heichi regarding shukla sir.", time: "11:04 AM" },
-        { dir: "out", text: "Pare kahuchi free heiki", time: "11:04 AM" },
-        { dir: "in", text: "Hn ki", time: "11:34 AM" },
-        { dir: "in", text: "Hau phn kariba", time: "11:34 AM" },
-
-        { dir: "in", text: "Good boy", time: "7:18 PM" },
-        { dir: "out", text: "Video call • 53 sec", time: "9:06 PM" },
-        { dir: "in", text: "Dhana soilani", time: "11:22 PM" },
-        { dir: "in", text: "Call karibi", time: "11:23 PM" },
-        { dir: "in", text: "I'm missing you 😭", time: "11:36 PM" },
-        { dir: "in", text: "Pls tame kebe mana dukha karibani kou bi karanha pain", time: "11:36 PM" },
-        { dir: "in", text: "Tamara jaha darkar mu debi", time: "11:37 PM" },
-        { dir: "in", text: "Paisa pain bi kebe mana dukha karibani , mo pakhare bht paisa achhi , jete ichha kharcha kara", time: "11:38 PM" },
-        { dir: "in", text: "Bas tame khusi re ruha", time: "11:38 PM" },
-
-        { type: "date", text: "December 8, 2026" },
-        { dir: "out", text: "☺️", time: "6:59 AM" }
-      ];
-
-      function escapeHtml(str) {
-        return String(str ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function safeGet(key, fallback) {
-        try {
-          const v = localStorage.getItem(key);
-          return v === null ? fallback : v;
-        } catch (_) { return fallback; }
-      }
-      function safeSet(key, val) {
-        try { localStorage.setItem(key, val); } catch (_) {}
-      }
-
-      let customDps = {};
-      try { customDps = JSON.parse(safeGet(STORAGE_DPS, "{}")); } catch (_) { customDps = {}; }
-
-      let lifelineMsgs = DEFAULT_LIFELINE_MSGS.slice();
-      try {
-        const saved = JSON.parse(safeGet(STORAGE_CHATS, "null"));
-        if (Array.isArray(saved) && saved.length) lifelineMsgs = saved;
-      } catch (_) {}
-
-      let activeFilter = "all";
-      let searchQuery = "";
-      let pendingDpContactId = null;
-
-      function getInitials(name) {
-        const clean = name.replace(/[^\p{L}\p{N}\s]/gu, "").trim();
-        const parts = clean.split(/\s+/).filter(Boolean);
-        return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "WA";
-      }
-
-      function renderDpHtml(contact) {
-        const custom = customDps[contact.id];
-        if (custom) return `<img src="${custom}" alt="${escapeHtml(contact.name)}" />`;
-        return `<span>${escapeHtml(getInitials(contact.name))}</span>`;
-      }
-
-      function renderChatList() {
-        const listEl = document.getElementById("chat-list");
-        if (!listEl) return;
-        const filtered = REAL_CONTACTS.filter((c) => {
-          if (activeFilter === "unread" && !c.unread) return false;
-          if (activeFilter === "favorites" && !c.fav) return false;
-          if (activeFilter === "groups" && c.type !== "group") return false;
-          if (activeFilter === "communities" && c.id !== "esm_union") return false;
-          if (searchQuery && !c.name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
-          return true;
-        });
-
-        listEl.innerHTML = filtered.map((c) => `
-          <div class="chat-row" data-id="${escapeHtml(c.id)}">
-            <div class="avatar">${renderDpHtml(c)}</div>
-            <div class="chat-meta">
-              <div class="chat-top">
-                <div class="chat-name">${escapeHtml(c.name)}</div>
-                <div class="chat-time ${c.unread ? "unread" : ""}">${escapeHtml(c.time)}</div>
-              </div>
-              <div class="chat-bottom">
-                <div class="chat-preview">${escapeHtml(c.preview)}</div>
-                <div class="badge-wrap">
-                  ${c.muted ? "🔇" : ""}
-                  ${c.unread ? `<span class="unread-badge">${c.unread}</span>` : ""}
+    <!-- Chat Room View -->
+    <div class="room-view" id="roomView">
+        <div class="room-header">
+            <div class="room-left">
+                <button class="back-btn" onclick="closeRoom()">←</button>
+                <div class="avatar" id="roomAvatar" style="width:36px;height:36px;font-size:14px;">M</div>
+                <div class="room-title-wrap">
+                    <div class="room-name" id="roomName">My Lifeline</div>
+                    <div class="room-status" id="roomStatus">online</div>
                 </div>
-              </div>
             </div>
-          </div>
-        `).join("");
+            <button class="icon-btn" style="color:#fff;" onclick="openSettings()" title="AI Settings">⋮</button>
+        </div>
 
-        listEl.querySelectorAll(".chat-row").forEach((row) => {
-          row.addEventListener("click", () => {
-            const id = row.getAttribute("data-id");
-            const contact = REAL_CONTACTS.find((x) => x.id === id);
-            if (contact) openLifelineChat(contact);
-          });
-        });
-      }
+        <div class="messages" id="messages"></div>
 
-      function openLifelineChat(contact) {
-        const screen = document.getElementById("chat-screen");
-        const nameEl = document.getElementById("activeName");
-        const dpEl = document.getElementById("activeDp");
-        nameEl.textContent = contact.name;
-        dpEl.innerHTML = renderDpHtml(contact);
-        screen.classList.add("open");
-        syncViewport();
-        renderMessages();
-      }
+        <div class="input-bar">
+            <input type="text" id="msgInput" placeholder="Message" onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+</div>
 
-      function renderMessages() {
-        const container = document.getElementById("messages-container");
-        if (!container) return;
-        container.innerHTML = lifelineMsgs.map((m) => {
-          if (m.type === "date") return `<div class="date-pill">${escapeHtml(m.text)}</div>`;
-          return `
-            <div class="msg-row ${escapeHtml(m.dir)}">
-              <div class="bubble">
-                <div>${escapeHtml(m.text)}</div>
-                <div class="msg-meta"><span>${escapeHtml(m.time || "")}</span>${m.dir === "out" ? "<span>✓✓</span>" : ""}</div>
-              </div>
-            </div>
-          `;
-        }).join("");
-        container.scrollTop = container.scrollHeight;
-      }
+<!-- Settings Modal -->
+<div class="modal-bg" id="settingsModal">
+    <div class="modal">
+        <div class="modal-head">
+            <h3>Secret Reveal - AI Settings</h3>
+            <button class="icon-btn" onclick="closeSettings()">✕</button>
+        </div>
+        <label for="apiKeyInput">Gemini API Key (Google AI Studio):</label>
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
 
-      function formatTimeNow() {
-        return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      }
+        <label for="delayInput">Typing Delay (सेकंड में):</label>
+        <input type="number" id="delayInput" min="1" max="15" value="4">
 
-      function isExplicitOdia(text) {
-        return /[\u0B00-\u0B7F]/.test(text) || /\b(kichhi|katha|karuchi|achhi|bhala|kemiti|mu|tume|kana)\b/i.test(text);
-      }
+        <label for="styleInput">Reply Style / Persona:</label>
+        <textarea id="styleInput" rows="3"></textarea>
 
-      function matchesRevealTrigger(text) {
-        const queuedCard = safeGet(STORAGE_REVEAL, "").trim();
-        if (!queuedCard) return false;
-        const lower = text.toLowerCase();
-        const customTrigger = safeGet(STORAGE_TRIGGER, "").trim();
-        if (customTrigger) {
-          const tokens = customTrigger.split(/[\s,]+/).map((t) => t.trim().toLowerCase()).filter(Boolean);
-          return tokens.some((tok) => {
-            if (tok === "guess" || tok === "gues") return /\b(gues+|guess)\b/i.test(lower);
-            return lower.includes(tok);
-          });
-        }
-        const recentText = lifelineMsgs.slice(-6).map((m) => m.text || "").join(" ").toLowerCase();
-        const hasContext = /\b(magic|show|trick|card|taash|patta)\b/.test(recentText + " " + lower);
-        const hasIntent = /\b(gues+|guess|predict|batao|bata|kya hai|kaun sa)\b/.test(lower);
-        return hasContext && hasIntent;
-      }
+        <button class="save-btn" onclick="saveSettings()">Save AI Settings</button>
+        <div class="save-msg" id="saveMsg"></div>
+    </div>
+</div>
 
-      async function fetchGeminiReply(userText) {
-        const apiKey = safeGet(STORAGE_API_KEY, "").trim();
-        const proxyUrl = safeGet(STORAGE_PROXY_URL, "").trim();
-        const odiaMode = isExplicitOdia(userText);
+<script>
+    const CONTACTS = [
+        { id: 'mmr', name: 'MMR signal', time: '1:36 PM', unread: 2, isGroup: true, fav: false, color: '#d84315', preview: '~ ☺: Congratulations Ganesh🎉', history: [
+            { role: 'model', text: 'Congratulations Ganesh 🎉 सभी signal staff को शुभकामनाएँ।' }
+        ]},
+        { id: 'bajaj', name: 'Bajaj Markets', time: '', unread: 0, isGroup: false, fav: false, color: '#1565c0', preview: 'Dear Customer, there\'s an update re...', history: [
+            { role: 'model', text: 'Dear Customer, there\'s an update regarding your pre-approved offer.' }
+        ]},
+        { id: 'family', name: 'Its Family Time', time: '12:09 PM', unread: 5, isGroup: true, fav: true, color: '#6a1b9a', preview: 'My Mummy: Hmm', history: [
+            { role: 'model', text: 'My Mummy: Hmm, सब ठीक है ना वहाँ?' }
+        ]},
+        { id: 'rakesh', name: 'Rakesh (You)', time: '11:46 AM', unread: 0, isGroup: false, fav: true, color: '#00695c', preview: '✓✓ <!DOCTYPE html> <html lang="hi"> <hea...', history: [
+            { role: 'user', text: '<!DOCTYPE html> <html lang="hi"> <head>...' }
+        ]},
+        { id: 'hdfc', name: 'HDFC Bank Ltd', time: '', unread: 2, isGroup: false, fav: false, color: '#0d47a1', preview: 'The Insta Loan eligibility details for you...', history: [
+            { role: 'model', text: 'The Insta Loan eligibility details for your account are ready.' }
+        ]},
+        { id: 'iskcon', name: 'ISKCON Bhiwandi', time: '7:40 AM', unread: 5, isGroup: true, fav: false, color: '#ad1457', preview: '🙏 VAIKUNTHA EKADASHI & GITA JAY...', history: [
+            { role: 'model', text: '🙏 VAIKUNTHA EKADASHI & GITA JAYANTI महोत्सव की हार्दिक शुभकामनाएँ।' }
+        ]},
+        { id: 'hanuman', name: 'श्री. बड़ा हनुमान मंदिर भुसावल', time: '7:17 AM', unread: 2, isGroup: true, fav: true, color: '#e65100', preview: '~ जय सियाराम। 🙏🪷🌺🌸🌹🌷: जय सिया...', history: [
+            { role: 'model', text: 'जय सियाराम। 🙏🪷🌺🌸🌹🌷' }
+        ]},
+        { id: 'nothing', name: 'Nothing Official about it', time: '6:46 AM', unread: 2, isGroup: true, fav: false, color: '#455a64', preview: 'MAHESH: 📷 Photo', history: [
+            { role: 'model', text: 'MAHESH: 📷 Photo' }
+        ]},
+        { id: 'esm_union', name: 'ALL INDIA ESM (Signal) UNION', time: 'Yesterday', unread: 6, isGroup: true, fav: false, color: '#2e7d32', preview: '~ ~♠~: Agar yah kiya h to de denge', history: [
+            { role: 'model', text: 'Agar yah kiya h to de denge, update share kar dena.' }
+        ]},
+        { id: 'lifeline', name: 'My Lifeline', time: 'Yesterday', unread: 0, isGroup: false, fav: true, color: '#c2185b', preview: 'My Lifeline reacted 😂 to "https://www i...', history: [
+            { role: 'user', text: 'https://www.instagram.com/reel/...' },
+            { role: 'model', text: '😂 सच में इतना मज़ेदार था! घर कब आ रहे हो? आज दिन भर तुम्हारी ही याद आ रही थी, पूरा दिन कैसे निकल गया पता ही नहीं चला।' }
+        ]},
+        { id: 'mummy', name: 'My Mummy', time: 'Yesterday', unread: 0, isGroup: false, fav: true, color: '#00838f', preview: '📹 Video call', history: [
+            { role: 'model', text: '📹 Video call (Missed / Completed)' }
+        ]},
+        { id: 'bada_mummy', name: 'Bada Mummy', time: 'Yesterday', unread: 0, isGroup: false, fav: true, color: '#7b1fa2', preview: '✓✓ https://youtube.com/shorts/fqrJNc3ST...', history: [
+            { role: 'user', text: 'https://youtube.com/shorts/fqrJNc3ST...' }
+        ]},
+        { id: 'bigbasket', name: 'Bigbasket', time: 'Yesterday', unread: 1, isGroup: false, fav: false, color: '#558b2f', preview: '₹100/- added to account Hi, ₹100/- has...', history: [
+            { role: 'model', text: '₹100/- added to account Hi, ₹100/- has been credited.' }
+        ]},
+        { id: 'maa_mangala', name: 'Maa Mangala family', time: 'Yesterday', unread: 0, isGroup: true, fav: true, color: '#bf360c', preview: 'You reacted 😂 to "Hey bhagwan kn kahiba...', history: [
+            { role: 'model', text: 'Hey bhagwan kn kahiba ame 😂' }
+        ]},
+        { id: 'infinity', name: 'infinity Learn by Sri Chaitanya', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#0277bd', preview: 'Dear Parent, Congratulations! Your child h...', history: [
+            { role: 'model', text: 'Dear Parent, Congratulations! Your child has completed the assessment.' }
+        ]},
+        { id: 'cred', name: 'CRED', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#212121', preview: 'New smart statement for your HDFC Bank...', history: [
+            { role: 'model', text: 'New smart statement for your HDFC Bank credit card is ready.' }
+        ]},
+        { id: 'rasmita', name: 'Rasmita Dalai', time: 'Yesterday', unread: 0, isGroup: false, fav: true, color: '#ad1457', preview: '📷 Photo', history: [
+            { role: 'model', text: '📷 Photo' }
+        ]},
+        { id: 'hazare', name: 'Rakesh. Hazare. SSE. Sir', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#37474f', preview: '📄 AVELI Reconciliation and final variation....', history: [
+            { role: 'model', text: '📄 AVELI Reconciliation and final variation sheet attached.' }
+        ]},
+        { id: 'sr_dste', name: 'Sr.DSTE.CO BSL', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#ef6c00', preview: '✓✓ Sir, Perhaps she has cancelled the ticket', history: [
+            { role: 'user', text: 'Sir, Perhaps she has cancelled the ticket' }
+        ]},
+        { id: 'dste_hq', name: 'DSTE HQ BSL', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#283593', preview: '✓✓ Ok Sir', history: [
+            { role: 'user', text: 'Ok Sir' }
+        ]},
+        { id: 'nitesh', name: 'Nitesh', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#00695c', preview: 'Sir I am coming on Monday for Billing', history: [
+            { role: 'model', text: 'Sir I am coming on Monday for Billing' }
+        ]},
+        { id: 'dste_south', name: 'Dste.South.sir', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#546e7a', preview: '✓✓ pls review it', history: [
+            { role: 'user', text: 'pls review it' }
+        ]},
+        { id: 'phonepe', name: 'PhonePe', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#5e35b1', preview: 'A special Lifetime Free Credit Card just for...', history: [
+            { role: 'model', text: 'A special Lifetime Free Credit Card just for you.' }
+        ]},
+        { id: 'sourav', name: 'Sourav.Yadav Baba', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#f57c00', preview: 'Okay brother', history: [
+            { role: 'model', text: 'Okay brother' }
+        ]},
+        { id: 'pranjali', name: 'Pranjali Ma\'am SSE.store.Office', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#8e24aa', preview: '✓✓ ok', history: [
+            { role: 'user', text: 'ok' }
+        ]},
+        { id: 'credit_offers', name: 'CreditOffers', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#c62828', preview: 'Hi Customer, your credit card application f...', history: [
+            { role: 'model', text: 'Hi Customer, your credit card application form is pending.' }
+        ]},
+        { id: 'sanket', name: 'Sanket More', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#3e2723', preview: '📄 Avengers_Doomsday_Watch_Order.pdf...', history: [
+            { role: 'model', text: '📄 Avengers_Doomsday_Watch_Order.pdf' }
+        ]},
+        { id: 'pathan', name: 'Pathan Sir', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#1b5e20', preview: '✓✓ ok', history: [
+            { role: 'user', text: 'ok' }
+        ]},
+        { id: 'flipkart', name: 'Loans on Flipkart', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#f9a825', preview: 'Dear RAKESH, Pre-approved loan of Rs.5,0...', history: [
+            { role: 'model', text: 'Dear RAKESH, Pre-approved loan of Rs.5,00,000 is available.' }
+        ]},
+        { id: 'shiprocket', name: 'Shiprocket', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#4a148c', preview: 'Hey Rakesh! Your Goboult order is out for...', history: [
+            { role: 'model', text: 'Hey Rakesh! Your Goboult order is out for delivery.' }
+        ]},
+        { id: 'delhivery', name: 'Delhivery Limited', time: 'Yesterday', unread: 0, isGroup: false, fav: false, color: '#111111', preview: 'Hi! Your order 284931202004400 fron...', history: [
+            { role: 'model', text: 'Hi! Your order 284931202004400 from Delhivery is on the way.' }
+        ]},
+        { id: 'milaap', name: 'Milaap Social Ventures', time: '12/17/26', unread: 0, isGroup: false, fav: false, color: '#00796b', preview: 'Campaign update', history: [
+            { role: 'model', text: 'Thank you for supporting the campaign.' }
+        ]}
+    ];
 
-        const systemPrompt = odiaMode
-          ? "Reply naturally in Odia/Odia-Hinglish. Be respectful, calm, normal, and to-the-point. Married 3-4 years, no romantic pet names or flirting. Never invent playing card names."
-          : "Reply naturally in Roman Hindi (Hinglish) with occasional simple English. Be respectful, calm, normal, and to-the-point (married 3-4 years, no romantic pet names like jaan/baby/rani or flirting). Never invent playing card names.";
+    const DEFAULT_STYLE = "तुम एक बेहद करीबी, भावुक और बातूनी पार्टनर की तरह WhatsApp पर जवाब देते हो। हर मैसेज को विस्तार से, कई वाक्यों में, भावनाओं और रोज़मर्रा की बातों के साथ लंबा लिखो।";
 
-        const history = lifelineMsgs
-          .filter((m) => m.text && m.type !== "date")
-          .slice(-8)
-          .map((m) => ({
-            role: m.dir === "out" ? "user" : "model",
-            parts: [{ text: m.text }]
-          }));
+    let apiKey = localStorage.getItem('gemini_api_key') || '';
+    let typingDelaySec = parseInt(localStorage.getItem('typing_delay_sec')) || 4;
+    let replyStyle = localStorage.getItem('gemini_reply_style') || DEFAULT_STYLE;
+    let activeFilter = 'all';
+    let currentContact = null;
+    let histories = JSON.parse(localStorage.getItem('wa_clone_histories') || '{}');
 
-        const endpoint = proxyUrl
-          ? proxyUrl
-          : apiKey
-            ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`
-            : null;
+    CONTACTS.forEach(c => {
+        if (!histories[c.id]) histories[c.id] = c.history.slice();
+    });
 
-        if (endpoint) {
-          try {
-            const res = await fetch(endpoint, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                systemInstruction: { parts: [{ text: systemPrompt }] },
-                contents: history.concat([{ role: "user", parts: [{ text: userText }] }])
-              })
-            });
-            if (res.ok) {
-              const data = await res.json();
-              const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-              if (reply) return reply;
-            }
-          } catch (_) {}
-        }
+    function saveHistories() {
+        localStorage.setItem('wa_clone_histories', JSON.stringify(histories));
+    }
 
-        if (odiaMode) return "Haan, sunauchi. Kaha katha?";
-        if (/good morning|gud morning/i.test(userText)) return "Good morning, sab thik hai na?";
-        if (/good evening|gud evening/i.test(userText)) return "Good evening, aaj ka kaam ho gaya?";
-        if (/hi|hello/i.test(userText)) return "Haan, boliye kya baat hai?";
-        if (/khana|dinner|lunch/i.test(userText)) return "Haan, thik hai. Aapne khaya?";
-        return "Thik hai, samajh gaya. Aage bataiye.";
-      }
-
-      async function handleSend() {
-        const input = document.getElementById("msgInput");
-        const text = (input.value || "").trim();
-        if (!text) return;
-        input.value = "";
-        updateSendIcon();
-
-        lifelineMsgs.push({ dir: "out", text, time: formatTimeNow() });
-        safeSet(STORAGE_CHATS, JSON.stringify(lifelineMsgs));
-        renderMessages();
-
-        const statusEl = document.getElementById("activeStatus");
-        statusEl.textContent = "typing...";
-
-        if (matchesRevealTrigger(text)) {
-          const card = safeGet(STORAGE_REVEAL, "").trim();
-          localStorage.removeItem(STORAGE_REVEAL);
-          updateArmedStatus();
-          setTimeout(() => {
-            lifelineMsgs.push({ dir: "in", text: "Achha, dekhte hain kya aata hai.", time: formatTimeNow() });
-            renderMessages();
-          }, 550);
-          setTimeout(() => {
-            lifelineMsgs.push({ dir: "in", text: `${card} — yahi hai na?`, time: formatTimeNow() });
-            safeSet(STORAGE_CHATS, JSON.stringify(lifelineMsgs));
-            renderMessages();
-            statusEl.textContent = "online";
-          }, 1350);
-          return;
-        }
-
-        const reply = await fetchGeminiReply(text);
-        lifelineMsgs.push({ dir: "in", text: reply, time: formatTimeNow() });
-        safeSet(STORAGE_CHATS, JSON.stringify(lifelineMsgs));
-        renderMessages();
-        statusEl.textContent = "online";
-      }
-
-      function updateSendIcon() {
-        const input = document.getElementById("msgInput");
-        const cam = document.getElementById("chatCameraBtn");
-        const sendBtn = document.getElementById("sendBtn");
-        const hasText = Boolean(input && input.value.trim());
-        if (cam) cam.style.display = hasText ? "none" : "inline-flex";
-        if (sendBtn) sendBtn.textContent = hasText ? "➤" : "🎤";
-      }
-
-      function toggleFullscreen() {
-        if (document.fullscreenElement) {
-          document.exitFullscreen?.().catch(() => {});
-          return;
-        }
-        alert("Android status bar dikhane ke liye Add to Home Screen shortcut se open karein.");
-      }
-
-      function updateArmedStatus() {
-        const card = safeGet(STORAGE_REVEAL, "").trim();
-        const trig = safeGet(STORAGE_TRIGGER, "").trim();
-        const box = document.getElementById("armedStatus");
-        if (!box) return;
-        box.textContent = card
-          ? `Armed: ${card} (trigger: "${trig || "Smart Context Mode"}")`
-          : "No card currently armed.";
-      }
-
-      function renderDpManager() {
-        const wrap = document.getElementById("dpManagerList");
-        if (!wrap) return;
-        const targets = REAL_CONTACTS.filter((c) => DP_TARGETS.includes(c.id));
-        wrap.innerHTML = targets.map((c) => `
-          <div class="dp-item">
-            <div class="dp-left">
-              <div class="avatar dp-mini">${renderDpHtml(c)}</div>
-              <span style="font-size:14px;font-weight:500;">${escapeHtml(c.name)}</span>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button class="btn btn-primary" style="padding:6px 10px;" data-upload="${escapeHtml(c.id)}">Upload</button>
-              <button class="btn btn-neutral" style="padding:6px 10px;" data-clear="${escapeHtml(c.id)}">Remove</button>
-            </div>
-          </div>
-        `).join("");
-
-        wrap.querySelectorAll("[data-upload]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            pendingDpContactId = btn.getAttribute("data-upload");
-            document.getElementById("dpFileInput").click();
-          });
-        });
-        wrap.querySelectorAll("[data-clear]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const id = btn.getAttribute("data-clear");
-            delete customDps[id];
-            safeSet(STORAGE_DPS, JSON.stringify(customDps));
-            renderDpManager();
-            renderChatList();
-          });
-        });
-      }
-
-      function openModal() {
-        document.getElementById("secretCardInput").value = safeGet(STORAGE_REVEAL, "");
-        document.getElementById("triggerInput").value = safeGet(STORAGE_TRIGGER, "");
-        document.getElementById("geminiKeyInput").value = safeGet(STORAGE_API_KEY, "");
-        document.getElementById("proxyUrlInput").value = safeGet(STORAGE_PROXY_URL, "");
-        updateArmedStatus();
-        renderDpManager();
-        document.getElementById("secretModal").classList.add("open");
-      }
-
-      function syncViewport() {
-        const chatScreen = document.getElementById("chat-screen");
-        if (!chatScreen || !chatScreen.classList.contains("open")) return;
-        const vv = window.visualViewport;
-        if (vv) {
-          chatScreen.style.height = `${vv.height}px`;
-          chatScreen.style.top = `${vv.offsetTop}px`;
-        }
-      }
-
-      document.addEventListener("DOMContentLoaded", () => {
+    function setFilter(filter, el) {
+        activeFilter = filter;
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
         renderChatList();
-        updateSendIcon();
+    }
 
-        document.getElementById("searchInput").addEventListener("input", (e) => {
-          searchQuery = e.target.value || "";
-          renderChatList();
-        });
-        document.querySelectorAll(".chip").forEach((chip) => {
-          chip.addEventListener("click", () => {
-            document.querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
-            chip.classList.add("active");
-            activeFilter = chip.getAttribute("data-filter") || "all";
-            renderChatList();
-          });
-        });
+    function renderChatList() {
+        const q = (document.getElementById('searchInput').value || '').toLowerCase();
+        const container = document.getElementById('chatList');
+        container.innerHTML = '';
 
-        document.getElementById("backBtn").addEventListener("click", (e) => {
-          e.stopPropagation();
-          document.getElementById("chat-screen").classList.remove("open");
-          renderChatList();
+        const list = CONTACTS.filter(c => {
+            if (activeFilter === 'unread' && c.unread === 0) return false;
+            if (activeFilter === 'favorites' && !c.fav) return false;
+            if (activeFilter === 'groups' && !c.isGroup) return false;
+            if (q && !c.name.toLowerCase().includes(q) && !c.preview.toLowerCase().includes(q)) return false;
+            return true;
         });
 
-        document.getElementById("openModalFromTitle").addEventListener("click", openModal);
-        document.getElementById("chatMenuBtn").addEventListener("click", openModal);
-        document.getElementById("homeMenuBtn").addEventListener("click", openModal);
-        document.getElementById("closeModalBtn").addEventListener("click", () => {
-          document.getElementById("secretModal").classList.remove("open");
-        });
+        list.forEach(c => {
+            const h = histories[c.id] || [];
+            const last = h[h.length - 1];
+            const previewText = last ? (last.role === 'user' ? '✓✓ ' + last.text : last.text) : c.preview;
 
-        document.getElementById("videoBtn").addEventListener("dblclick", toggleFullscreen);
-        document.getElementById("homeCameraBtn").addEventListener("dblclick", toggleFullscreen);
-        document.getElementById("chatCameraBtn").addEventListener("dblclick", toggleFullscreen);
-        document.getElementById("fullscreenBtn").addEventListener("click", toggleFullscreen);
+            const item = document.createElement('div');
+            item.className = 'chat-item';
+            item.onclick = () => openRoom(c.id);
 
-        document.getElementById("armBtn").addEventListener("click", () => {
-          const card = document.getElementById("secretCardInput").value.trim();
-          const trig = document.getElementById("triggerInput").value.trim();
-          if (card) safeSet(STORAGE_REVEAL, card);
-          else localStorage.removeItem(STORAGE_REVEAL);
-          if (trig) safeSet(STORAGE_TRIGGER, trig);
-          else localStorage.removeItem(STORAGE_TRIGGER);
-          updateArmedStatus();
+            const initial = c.name.replace(/[^A-Za-z\u0900-\u097F]/g, '').charAt(0).toUpperCase() || 'W';
+            item.innerHTML = `
+                <div class="avatar" style="background:${c.color}">${initial}</div>
+                <div class="chat-meta">
+                    <div class="chat-row-1">
+                        <span class="chat-name">${c.name}</span>
+                        <span class="chat-time ${c.unread ? 'unread-time' : ''}">${c.time}</span>
+                    </div>
+                    <div class="chat-row-2">
+                        <span class="chat-preview">${escapeHtml(previewText)}</span>
+                        ${c.unread ? `<span class="badge">${c.unread}</span>` : ''}
+                    </div>
+                </div>
+            `;
+            container.appendChild(item);
         });
+    }
 
-        document.getElementById("clearQueueBtn").addEventListener("click", () => {
-          localStorage.removeItem(STORAGE_REVEAL);
-          localStorage.removeItem(STORAGE_TRIGGER);
-          document.getElementById("secretCardInput").value = "";
-          document.getElementById("triggerInput").value = "";
-          updateArmedStatus();
-        });
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
 
-        document.getElementById("resetChatBtn").addEventListener("click", () => {
-          lifelineMsgs = DEFAULT_LIFELINE_MSGS.slice();
-          safeSet(STORAGE_CHATS, JSON.stringify(lifelineMsgs));
-          renderMessages();
-        });
+    function openRoom(id) {
+        currentContact = CONTACTS.find(c => c.id === id);
+        if (!currentContact) return;
+        currentContact.unread = 0;
 
-        document.getElementById("saveAiBtn").addEventListener("click", () => {
-          const key = document.getElementById("geminiKeyInput").value.trim();
-          const proxy = document.getElementById("proxyUrlInput").value.trim();
-          if (key) safeSet(STORAGE_API_KEY, key); else localStorage.removeItem(STORAGE_API_KEY);
-          if (proxy) safeSet(STORAGE_PROXY_URL, proxy); else localStorage.removeItem(STORAGE_PROXY_URL);
-          alert("AI settings saved.");
-        });
+        document.getElementById('listView').style.display = 'none';
+        document.getElementById('roomView').style.display = 'flex';
+        document.getElementById('roomName').innerText = currentContact.name;
+        document.getElementById('roomStatus').innerText = 'online';
 
-        document.getElementById("dpFileInput").addEventListener("change", (e) => {
-          const file = e.target.files?.[0];
-          if (!file || !pendingDpContactId) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            customDps[pendingDpContactId] = reader.result;
-            safeSet(STORAGE_DPS, JSON.stringify(customDps));
-            renderDpManager();
-            renderChatList();
-            const active = REAL_CONTACTS.find((c) => c.id === pendingDpContactId);
-            if (active?.isLifeline) {
-              document.getElementById("activeDp").innerHTML = renderDpHtml(active);
-            }
-          };
-          reader.readAsDataURL(file);
-          e.target.value = "";
-        });
+        const av = document.getElementById('roomAvatar');
+        av.style.background = currentContact.color;
+        av.innerText = currentContact.name.replace(/[^A-Za-z\u0900-\u097F]/g, '').charAt(0).toUpperCase() || 'W';
 
-        const msgInput = document.getElementById("msgInput");
-        msgInput.addEventListener("input", updateSendIcon);
-        msgInput.addEventListener("focus", () => {
-          window.scrollTo(0, 0);
-          syncViewport();
-          setTimeout(() => {
-            const c = document.getElementById("messages-container");
-            if (c) c.scrollTop = c.scrollHeight;
-          }, 150);
-        });
-        msgInput.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") { e.preventDefault(); handleSend(); }
-        });
-        document.getElementById("sendBtn").addEventListener("click", handleSend);
+        renderMessages();
+        renderChatList();
+    }
 
-        if (window.visualViewport) {
-          window.visualViewport.addEventListener("resize", syncViewport);
-          window.visualViewport.addEventListener("scroll", syncViewport);
+    function closeRoom() {
+        currentContact = null;
+        document.getElementById('roomView').style.display = 'none';
+        document.getElementById('listView').style.display = 'flex';
+        renderChatList();
+    }
+
+    function getTimeNow() {
+        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderMessages() {
+        const box = document.getElementById('messages');
+        box.innerHTML = '';
+        const h = histories[currentContact.id] || [];
+        h.forEach(m => {
+            const div = document.createElement('div');
+            div.className = 'msg ' + (m.role === 'user' ? 'sent' : 'received');
+            div.innerHTML = `${escapeHtml(m.text)}<span class="msg-time">${m.time || 'Yesterday'}</span>`;
+            box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function appendError(msg) {
+        const box = document.getElementById('messages');
+        const div = document.createElement('div');
+        div.className = 'err-box';
+        div.innerText = msg;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function openSettings() {
+        document.getElementById('apiKeyInput').value = apiKey;
+        document.getElementById('delayInput').value = typingDelaySec;
+        document.getElementById('styleInput').value = replyStyle;
+        document.getElementById('saveMsg').innerText = '';
+        document.getElementById('settingsModal').style.display = 'flex';
+    }
+
+    function closeSettings() {
+        document.getElementById('settingsModal').style.display = 'none';
+    }
+
+    function saveSettings() {
+        apiKey = document.getElementById('apiKeyInput').value.trim();
+        typingDelaySec = parseInt(document.getElementById('delayInput').value) || 4;
+        replyStyle = document.getElementById('styleInput').value.trim() || DEFAULT_STYLE;
+
+        localStorage.setItem('gemini_api_key', apiKey);
+        localStorage.setItem('typing_delay_sec', typingDelaySec);
+        localStorage.setItem('gemini_reply_style', replyStyle);
+        document.getElementById('saveMsg').innerText = 'सेटिंग्स सेव हो गईं! अब ✕ दबाकर बंद करें।';
+    }
+
+    async function sendMessage() {
+        if (!currentContact) return;
+        const input = document.getElementById('msgInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        input.value = '';
+        const h = histories[currentContact.id];
+        h.push({ role: 'user', text, time: getTimeNow() });
+        saveHistories();
+        renderMessages();
+
+        if (!apiKey) {
+            appendError('API Key सेट नहीं है। ऊपर ⋮ बटन दबाकर API Key पेस्ट करें।');
+            return;
         }
-      });
-    })();
-  </script>
+
+        const statusEl = document.getElementById('roomStatus');
+        statusEl.innerText = 'typing...';
+
+        const apiContents = h.map(m => ({
+            role: m.role === 'user' ? 'user' : 'model',
+            parts: [{ text: m.text }]
+        }));
+
+        try {
+            const fetchPromise = fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    system_instruction: { parts: [{ text: `${replyStyle} अभी आप "${currentContact.name}" के रूप में बात कर रहे हैं।` }] },
+                    generationConfig: { maxOutputTokens: 600, temperature: 0.9 },
+                    contents: apiContents
+                })
+            });
+
+            const delayPromise = new Promise(r => setTimeout(r, typingDelaySec * 1000));
+            const [res] = await Promise.all([fetchPromise, delayPromise]);
+            const data = await res.json();
+
+            statusEl.innerText = 'online';
+
+            if (!res.ok) {
+                appendError('API Error: ' + (data.error?.message || res.status));
+                h.pop();
+                saveHistories();
+                return;
+            }
+
+            const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+            if (reply) {
+                h.push({ role: 'model', text: reply, time: getTimeNow() });
+                saveHistories();
+                renderMessages();
+                renderChatList();
+            } else {
+                appendError('API से कोई सही जवाब नहीं आया।');
+                h.pop();
+                saveHistories();
+            }
+        } catch (err) {
+            statusEl.innerText = 'online';
+            appendError('कनेक्शन एरर: ' + err.message);
+            h.pop();
+            saveHistories();
+        }
+    }
+
+    renderChatList();
+</script>
 </body>
 </html>
