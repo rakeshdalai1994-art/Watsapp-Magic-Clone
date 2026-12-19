@@ -1,484 +1,366 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>WhatsApp</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        /* Base styling for authentic Android feel */
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #ffffff;
-            color: #111b21;
-            margin: 0;
-            padding: 0;
-            height: 100vh;
-            height: 100dvh; /* Dynamic viewport height for mobile browsers */
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-        /* Hide scrollbars while keeping scrollability */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* Authentic ripple / active press feedback */
-        .tap-feedback:active {
-            background-color: rgba(0, 0, 0, 0.06);
-        }
-        .chat-row:active {
-            background-color: #f5f6f6;
-        }
-        /* Meta AI gradient ring */
-        .meta-ai-ring {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: conic-gradient(from 180deg at 50% 50%, #0064e0 0deg, #a238ff 120deg, #ff3e7f 240deg, #0064e0 360deg);
-            padding: 2.5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .meta-ai-inner {
-            width: 100%;
-            height: 100%;
-            background-color: #f0f2f5;
-            border-radius: 50%;
-        }
-        /* Bottom nav active pill transition */
-        .nav-pill {
-            transition: background-color 0.2s ease, transform 0.15s ease;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>WhatsApp</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #FFFFFF; color: #111B21; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+    /* Top Header */
+    .header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 8px; background: #FFFFFF; flex-shrink: 0; }
+    .brand { font-size: 23px; font-weight: 700; color: #1DA851; letter-spacing: -0.4px; }
+    .header-actions { display: flex; align-items: center; gap: 18px; color: #111B21; }
+    .icon-btn { background: none; border: none; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #111B21; font-size: 20px; }
+
+    /* Search Bar */
+    .search-wrap { padding: 4px 16px 8px; background: #FFFFFF; flex-shrink: 0; }
+    .search-box { display: flex; align-items: center; gap: 10px; background: #F0F2F5; border-radius: 24px; padding: 9px 14px; color: #54656F; font-size: 15px; }
+    .search-box input { border: none; background: transparent; outline: none; width: 100%; font-size: 15px; color: #111B21; }
+
+    /* Filter Chips */
+    .chips { display: flex; gap: 8px; padding: 4px 16px 10px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { padding: 6px 14px; border-radius: 18px; background: #F0F2F5; color: #54656F; font-size: 13px; font-weight: 600; white-space: nowrap; border: none; cursor: pointer; }
+    .chip.active { background: #D8FDD2; color: #146B3A; }
+
+    /* Chat List */
+    .chat-list { flex: 1; overflow-y: auto; padding-bottom: 80px; }
+    .chat-item { display: flex; align-items: center; padding: 10px 16px; gap: 13px; cursor: pointer; }
+    .chat-item:active { background: #F5F6F6; }
+    .avatar { width: 50px; height: 50px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #FFF; font-size: 18px; }
+    .chat-info { flex: 1; min-width: 0; }
+    .chat-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; }
+    .chat-name { font-size: 16px; font-weight: 600; color: #111B21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-time { font-size: 12px; color: #667781; flex-shrink: 0; margin-left: 8px; }
+    .chat-time.unread { color: #1DA851; font-weight: 600; }
+    .chat-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .chat-msg { font-size: 14px; color: #667781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge { background: #1DA851; color: #FFF; font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 5px; flex-shrink: 0; }
+
+    /* FAB */
+    .fab { position: fixed; right: 16px; bottom: 82px; width: 54px; height: 54px; border-radius: 16px; background: #1DA851; color: #FFF; border: none; box-shadow: 0 3px 10px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 26px; cursor: pointer; z-index: 5; }
+
+    /* Bottom Navigation */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: #FFFFFF; border-top: 1px solid #E9EDEF; display: flex; align-items: center; justify-content: space-around; z-index: 10; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; color: #111B21; font-size: 12px; font-weight: 500; width: 25%; }
+    .nav-pill { padding: 4px 18px; border-radius: 16px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 19px; }
+    .nav-item.active .nav-pill { background: #D8FDD2; color: #146B3A; }
+    .nav-item.active { font-weight: 700; }
+    .nav-badge { position: absolute; top: -2px; right: 6px; background: #1DA851; color: #FFF; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+
+    /* Chat View Screen */
+    .chat-view { position: fixed; inset: 0; background: #EFEAE2; display: none; flex-direction: column; z-index: 50; }
+    .chat-view.open { display: flex; }
+    .cv-header { background: #FFFFFF; padding: 8px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #E9EDEF; flex-shrink: 0; }
+    .cv-back { background: none; border: none; font-size: 22px; color: #111B21; padding: 4px 6px; cursor: pointer; }
+    .cv-profile { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
+    .cv-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #FFF; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+    .cv-meta { min-width: 0; }
+    .cv-name { font-size: 16px; font-weight: 600; color: #111B21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cv-status { font-size: 12px; color: #667781; }
+    .cv-actions { display: flex; gap: 14px; padding-right: 4px; }
+
+    .messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .msg { max-width: 78%; padding: 7px 10px 6px; border-radius: 10px; font-size: 14.5px; line-height: 1.35; position: relative; word-wrap: break-word; box-shadow: 0 1px 1px rgba(0,0,0,0.08); }
+    .msg.in { align-self: flex-start; background: #FFFFFF; border-top-left-radius: 2px; }
+    .msg.out { align-self: flex-end; background: #D9FDD3; border-top-right-radius: 2px; }
+    .msg-time { font-size: 10.5px; color: #667781; float: right; margin: 6px 0 0 8px; }
+    .ticks { color: #53BDEB; margin-left: 2px; font-size: 11px; }
+
+    .composer { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #EFEAE2; flex-shrink: 0; }
+    .input-wrap { flex: 1; background: #FFFFFF; border-radius: 24px; padding: 8px 14px; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .input-wrap input { border: none; outline: none; flex: 1; font-size: 15px; background: transparent; color: #111B21; }
+    .send-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: #1DA851; color: #FFF; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+
+    /* Secret Reveal Modal (long press on My Lifeline name or 3 dots in chat) */
+    .secret-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+    .secret-modal.open { display: flex; }
+    .secret-card { background: #FFF; border-radius: 16px; padding: 18px; width: 100%; max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+    .secret-card h3 { font-size: 16px; margin-bottom: 10px; }
+    .secret-card input { width: 100%; padding: 10px; border: 1px solid #CFD8DC; border-radius: 8px; font-size: 15px; margin-bottom: 12px; }
+    .secret-row { display: flex; gap: 8px; justify-content: flex-end; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: #1DA851; color: #FFF; }
+    .btn-ghost { background: #F0F2F5; color: #111B21; }
+  </style>
 </head>
-<body class="bg-white">
+<body>
 
-    <!-- Main Mobile Container (Centered on desktop, full width on mobile) -->
-    <div class="w-full max-w-md mx-auto h-full flex flex-col bg-white relative shadow-none sm:shadow-2xl overflow-hidden">
+  <!-- Main List Screen -->
+  <div class="header">
+    <div class="brand">WhatsApp</div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="toggleFullScreen()" title="Pay">₹</button>
+      <button class="icon-btn" onclick="toggleFullScreen()" title="Camera">📷</button>
+      <button class="icon-btn" onclick="toggleFullScreen()" title="More">⋮</button>
+    </div>
+  </div>
 
-        <!-- 1. Top Header Bar -->
-        <header class="flex items-center justify-between px-4 pt-3 pb-2 bg-white shrink-0 z-10">
-            <!-- WhatsApp Logo Text -->
-            <h1 class="text-[22px] font-bold tracking-tight text-[#1daa61]">WhatsApp</h1>
-            
-            <!-- Action Icons (Hidden Fullscreen Triggers) -->
-            <div class="flex items-center gap-1">
-                <!-- QR / Rupee Payment Icon -->
-                <button id="btn-rupee" aria-label="Payments" class="fs-trigger p-2.5 rounded-full tap-feedback text-[#111b21] flex items-center justify-center">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="9.5"></circle>
-                        <path d="M9 8.5h6M9 11.5h6M12.5 8.5c1.5 0 2 1 2 1.5s-.5 1.5-2 1.5H9l4 4.5"></path>
-                    </svg>
-                </button>
+  <div class="search-wrap">
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="searchInput" placeholder="Ask Meta AI or Search" oninput="renderChats()" />
+    </div>
+  </div>
 
-                <!-- Camera Icon -->
-                <button id="btn-camera" aria-label="Camera" class="fs-trigger p-2.5 rounded-full tap-feedback text-[#111b21] flex items-center justify-center">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                        <circle cx="12" cy="13" r="4"></circle>
-                    </svg>
-                </button>
+  <div class="chips">
+    <button class="chip active">All</button>
+    <button class="chip">Unread 93</button>
+    <button class="chip">Favorites</button>
+    <button class="chip">Groups 6</button>
+    <button class="chip">Communities</button>
+  </div>
 
-                <!-- 3-dots Menu Icon (Requests FS, or Exits FS if already active) -->
-                <button id="btn-menu" aria-label="More options" class="p-2.5 -mr-2 rounded-full tap-feedback text-[#111b21] flex items-center justify-center">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                        <circle cx="12" cy="5" r="1.8"></circle>
-                        <circle cx="12" cy="12" r="1.8"></circle>
-                        <circle cx="12" cy="19" r="1.8"></circle>
-                    </svg>
-                </button>
-            </div>
-        </header>
+  <div class="chat-list" id="chatList"></div>
 
-        <!-- Scrollable Content Area -->
-        <main id="chat-scroll-area" class="flex-1 overflow-y-auto no-scrollbar pb-20">
-            
-            <!-- 2. Search Bar ("Ask Meta AI or Search") -->
-            <div class="px-3.5 pt-1 pb-2.5">
-                <div class="flex items-center gap-3 bg-[#f0f2f5] rounded-full px-4 py-2.5 text-[#54656f]">
-                    <div class="meta-ai-ring">
-                        <div class="meta-ai-inner"></div>
-                    </div>
-                    <input 
-                        type="text" 
-                        id="search-input" 
-                        placeholder="Ask Meta AI or Search" 
-                        class="bg-transparent border-none outline-none w-full text-[15px] text-[#111b21] placeholder-[#54656f]"
-                    >
-                </div>
-            </div>
+  <button class="fab" onclick="toggleFullScreen()">+</button>
 
-            <!-- 3. Filter Chips -->
-            <div class="flex items-center gap-2 px-3.5 pb-3 overflow-x-auto no-scrollbar">
-                <button class="filter-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-[#d8fdd2] text-[#146c43] shrink-0 transition-colors" data-filter="all">
-                    All
-                </button>
-                <button class="filter-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-[#f0f2f5] text-[#54656f] shrink-0 transition-colors" data-filter="unread">
-                    Unread
-                </button>
-                <button class="filter-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-[#f0f2f5] text-[#54656f] shrink-0 transition-colors" data-filter="favourites">
-                    Favourites
-                </button>
-                <button class="filter-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-[#f0f2f5] text-[#54656f] shrink-0 transition-colors" data-filter="groups">
-                    Groups
-                </button>
-            </div>
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="toggleFullScreen()">
+      <div class="nav-pill">💬<span class="nav-badge">93</span></div>
+      <span>Chats</span>
+    </button>
+    <button class="nav-item" onclick="toggleFullScreen()">
+      <div class="nav-pill">⭕</div>
+      <span>Updates</span>
+    </button>
+    <button class="nav-item" onclick="toggleFullScreen()">
+      <div class="nav-pill">👥</div>
+      <span>Communities</span>
+    </button>
+    <button class="nav-item" onclick="toggleFullScreen()">
+      <div class="nav-pill">📞</div>
+      <span>Calls</span>
+    </button>
+  </div>
 
-            <!-- 4. Realistic Chat List -->
-            <div id="chat-list" class="flex flex-col">
-                <!-- Populated dynamically by JS -->
-            </div>
-
-        </main>
-
-        <!-- Floating Action Button (New Chat) -->
-        <button aria-label="New chat" class="absolute right-4 bottom-20 w-14 h-14 bg-[#1daa61] text-white rounded-2xl shadow-lg flex items-center justify-center active:scale-95 transition-transform z-20">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-3 9h-4v4h-2v-4H7V9h4V5h2v4h4v2z"/>
-            </svg>
-        </button>
-
-        <!-- 5. Bottom Navigation Bar (All items trigger Fullscreen) -->
-        <nav class="flex items-center justify-around bg-white border-t border-gray-100 pt-2 pb-2.5 px-1 shrink-0 z-20">
-            
-            <!-- Chats Tab -->
-            <button class="nav-item fs-trigger flex flex-col items-center justify-center flex-1 gap-1 group" data-tab="chats">
-                <div class="nav-pill relative px-5 py-1 rounded-full bg-[#d8fdd2] text-[#146c43]">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
-                    </svg>
-                    <span class="absolute -top-0.5 right-3 bg-[#1daa61] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full border-2 border-white">4</span>
-                </div>
-                <span class="text-[12px] font-semibold text-[#111b21]">Chats</span>
-            </button>
-
-            <!-- Updates Tab -->
-            <button class="nav-item fs-trigger flex flex-col items-center justify-center flex-1 gap-1 group" data-tab="updates">
-                <div class="nav-pill relative px-5 py-1 rounded-full bg-transparent text-[#54656f]">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="9" stroke-dasharray="4 3"></circle>
-                        <circle cx="12" cy="12" r="4"></circle>
-                    </svg>
-                    <span class="absolute top-1 right-4 w-2 h-2 bg-[#1daa61] rounded-full"></span>
-                </div>
-                <span class="text-[12px] font-medium text-[#54656f]">Updates</span>
-            </button>
-
-            <!-- Communities Tab -->
-            <button class="nav-item fs-trigger flex flex-col items-center justify-center flex-1 gap-1 group" data-tab="communities">
-                <div class="nav-pill px-5 py-1 rounded-full bg-transparent text-[#54656f]">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="9" cy="7" r="4"></circle>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
-                </div>
-                <span class="text-[12px] font-medium text-[#54656f]">Communities</span>
-            </button>
-
-            <!-- Calls Tab -->
-            <button class="nav-item fs-trigger flex flex-col items-center justify-center flex-1 gap-1 group" data-tab="calls">
-                <div class="nav-pill px-5 py-1 rounded-full bg-transparent text-[#54656f]">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                    </svg>
-                </div>
-                <span class="text-[12px] font-medium text-[#54656f]">Calls</span>
-            </button>
-
-        </nav>
+  <!-- Chat View Screen -->
+  <div class="chat-view" id="chatView">
+    <div class="cv-header">
+      <button class="cv-back" onclick="closeChat()">←</button>
+      <div class="cv-profile" onclick="openSecretReveal()">
+        <div class="cv-avatar" id="cvAvatar"></div>
+        <div class="cv-meta">
+          <div class="cv-name" id="cvName"></div>
+          <div class="cv-status" id="cvStatus">online</div>
+        </div>
+      </div>
+      <div class="cv-actions">
+        <button class="icon-btn" onclick="toggleFullScreen()">📹</button>
+        <button class="icon-btn" onclick="toggleFullScreen()">📞</button>
+        <button class="icon-btn" onclick="openSecretReveal()">⋮</button>
+      </div>
     </div>
 
-    <script>
-        /**
-         * Realistic Mock Chat Data (Indian context)
-         */
-        const chatsData = [
-            {
-                id: 1,
-                name: "Rahul Sharma",
-                initials: "RS",
-                color: "#008069",
-                time: "4:32 PM",
-                message: "Bhai, aaj shaam ko mil rahe hain kya?",
-                unread: 2,
-                isGroup: false,
-                isFav: true,
-                status: "none"
-            },
-            {
-                id: 2,
-                name: "Family Group 🏡",
-                initials: "FG",
-                color: "#6a1b9a",
-                time: "4:10 PM",
-                message: "Papa: Good evening everyone!",
-                unread: 5,
-                isGroup: true,
-                isFav: true,
-                status: "none"
-            },
-            {
-                id: 3,
-                name: "Priya Patil",
-                initials: "PP",
-                color: "#d81b60",
-                time: "3:45 PM",
-                message: "Maine photos bhej di hain, check kar lena.",
-                unread: 0,
-                isGroup: false,
-                isFav: true,
-                status: "read"
-            },
-            {
-                id: 4,
-                name: "Office Team 💼",
-                initials: "OT",
-                color: "#1565c0",
-                time: "2:20 PM",
-                message: "Amit: Meeting 5 baje reschedule ho gayi hai.",
-                unread: 12,
-                isGroup: true,
-                isFav: false,
-                status: "none"
-            },
-            {
-                id: 5,
-                name: "Vikram Deshmukh",
-                initials: "VD",
-                color: "#ef6c00",
-                time: "1:05 PM",
-                message: "Thanks yaar! Kaam ho gaya.",
-                unread: 0,
-                isGroup: false,
-                isFav: false,
-                status: "read"
-            },
-            {
-                id: 6,
-                name: "Sneha Kulkarni",
-                initials: "SK",
-                color: "#00838f",
-                time: "11:40 AM",
-                message: "Okay, main call karti hoon thodi der mein.",
-                unread: 1,
-                isGroup: false,
-                isFav: false,
-                status: "none"
-            },
-            {
-                id: 7,
-                name: "Mummy",
-                initials: "M",
-                color: "#c62828",
-                time: "Yesterday",
-                message: "Khana kha liya beta?",
-                unread: 0,
-                isGroup: false,
-                isFav: true,
-                status: "delivered"
-            },
-            {
-                id: 8,
-                name: "College Dost 🎉",
-                initials: "CD",
-                color: "#2e7d32",
-                time: "Yesterday",
-                message: "Rohan: Goa plan cancel mat karna iss baar!",
-                unread: 0,
-                isGroup: true,
-                isFav: false,
-                status: "none"
-            },
-            {
-                id: 9,
-                name: "Siddharth Joshi",
-                initials: "SJ",
-                color: "#4e342e",
-                time: "12/17/26",
-                message: "Voice message (0:18)",
-                unread: 0,
-                isGroup: false,
-                isFav: false,
-                status: "read"
-            },
-            {
-                id: 10,
-                name: "Ananya Verma",
-                initials: "AV",
-                color: "#283593",
-                time: "12/16/26",
-                message: "Happy Birthday in advance! 🎂",
-                unread: 0,
-                isGroup: false,
-                isFav: false,
-                status: "read"
-            }
-        ];
+    <div class="messages" id="messages"></div>
 
-        const chatListEl = document.getElementById('chat-list');
-        const searchInput = document.getElementById('search-input');
-        let activeFilter = 'all';
+    <div class="composer">
+      <div class="input-wrap">
+        <span>😊</span>
+        <input type="text" id="msgInput" placeholder="Message" onkeypress="if(event.key==='Enter') sendMessage()" />
+        <span>📎</span>
+        <span>📷</span>
+      </div>
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
 
-        /**
-         * Renders tick marks for sent messages
-         */
-        function getStatusIcon(status) {
-            if (status === 'read') {
-                return `<svg class="inline-block mr-1 shrink-0 text-[#53bdeb]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>`;
-            } else if (status === 'delivered') {
-                return `<svg class="inline-block mr-1 shrink-0 text-[#667781]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>`;
-            }
-            return '';
+  <!-- Manual Reveal Trigger Modal -->
+  <div class="secret-modal" id="secretModal">
+    <div class="secret-card">
+      <h3>Set Reveal Text / Number</h3>
+      <input type="text" id="revealInput" placeholder="e.g. 72 या आपका नंबर/वर्ड" />
+      <div class="secret-row">
+        <button class="btn btn-ghost" onclick="closeSecretModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="sendRevealNow()">Send Reply</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Fullscreen toggle (bound to header icons & bottom tabs)
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    }
+
+    const defaultChats = [
+      { id: "lifeline", name: "My Lifeline", initials: "ML", color: "#D81B60", last: "My Lifeline reacted 😂 to \"https://www.inst...\"", time: "Yesterday", unread: 0, msgs: [
+        { from: "in", text: "Hii, kya kar rahe ho?", time: "9:10 PM" },
+        { from: "out", text: "Bas abhi ghar pe hoon, tum batao?", time: "9:12 PM" }
+      ]},
+      { id: "mmr", name: "🇮🇳🚆 MMR signal 🚆🇮🇳", initials: "MS", color: "#2E7D32", last: "~ 😊: Congratulations Ganesh 🎉", time: "1:36 PM", unread: 2, msgs: [] },
+      { id: "bajaj", name: "Bajaj Markets", initials: "BM", color: "#1565C0", last: "Dear Customer, there's an update re...", time: "1:15 PM", unread: 0, msgs: [] },
+      { id: "family", name: "Its Family Time", initials: "FT", color: "#EF6C00", last: "My Mummy: Hmm", time: "12:09 PM", unread: 5, msgs: [] },
+      { id: "you", name: "Rakesh (You)", initials: "RD", color: "#00897B", last: "✓✓ <!DOCTYPE html> <html lang=\"hi\">...", time: "11:46 AM", unread: 0, msgs: [] },
+      { id: "hdfc", name: "HDFC Bank Ltd", initials: "HB", color: "#C62828", last: "The Insta Loan eligibility details for you...", time: "11:34 AM", unread: 2, msgs: [] },
+      { id: "iskcon", name: "ISKCON Bhiwandi", initials: "IB", color: "#AD1457", last: "🙏 VAIKUNTHA EKADASHI & GITA JAY...", time: "7:40 AM", unread: 5, msgs: [] },
+      { id: "hanuman", name: "श्री. बड़ा हनुमान मंदिर भुसावल", initials: "ह", color: "#E65100", last: "~ जय सियाराम। 🙏🌸🌹 : जय सिया...", time: "7:17 AM", unread: 2, msgs: [] },
+      { id: "nothing", name: "Nothing Official about it", initials: "NO", color: "#546E7A", last: "MAHESH: 📷 Photo", time: "6:46 AM", unread: 2, msgs: [] },
+      { id: "esm", name: "ALL INDIA ESM (Signal) UNION", initials: "ES", color: "#37474F", last: "~ ~♠~: Agar yah kiya h to de denge", time: "Yesterday", unread: 6, msgs: [] },
+      { id: "mummy", name: "My Mummy", initials: "MM", color: "#43A047", last: "📹 Video call", time: "Yesterday", unread: 0, msgs: [] },
+      { id: "badamummy", name: "Bada Mummy", initials: "BM", color: "#8E24AA", last: "✓✓ https://youtube.com/shorts/fqrJNc3ST...", time: "Yesterday", unread: 0, msgs: [] },
+      { id: "bb", name: "Bigbasket", initials: "BB", color: "#689F38", last: "₹100/- added to account Hi, ₹100/- has...", time: "Yesterday", unread: 1, msgs: [] },
+      { id: "mangala", name: "Maa Mangala family", initials: "MF", color: "#F57C00", last: "You reacted 😂 to \"Hey bhagwan kn kahiba...", time: "Yesterday", unread: 0, msgs: [] },
+      { id: "cred", name: "CRED", initials: "CR", color: "#212121", last: "New smart statement for your HDFC Bank...", time: "Yesterday", unread: 0, msgs: [] },
+      { id: "rasmita", name: "Rasmita Dalai", initials: "RD", color: "#5E35B1", last: "📷 Photo", time: "Yesterday", unread: 0, msgs: [] },
+      { id: "hazare", name: "Rakesh. Hazare. SSE. Sir", initials: "RH", color: "#0277BD", last: "📄 AVELI Reconcilation and final variation...", time: "Yesterday", unread: 0, msgs: [] },
+      { id: "srdste", name: "Sr.DSTE.CO BSL", initials: "SD", color: "#2E7D32", last: "✓✓ Sir, Perhaps she has cancelled the ticket", time: "Yesterday", unread: 0, msgs: [] },
+      { id: "dste", name: "DSTE HQ BSL", initials: "HQ", color: "#455A64", last: "✓✓ Ok Sir", time: "Yesterday", unread: 0, msgs: [] }
+    ];
+
+    let chats = JSON.parse(localStorage.getItem("wa_real_chats") || "null") || defaultChats;
+    let activeChatId = null;
+
+    function saveChats() {
+      localStorage.setItem("wa_real_chats", JSON.stringify(chats));
+    }
+
+    function nowTime() {
+      const d = new Date();
+      let h = d.getHours(), m = d.getMinutes();
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return `${h}:${m < 10 ? "0" + m : m} ${ampm}`;
+    }
+
+    function renderChats() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const list = document.getElementById("chatList");
+      list.innerHTML = "";
+      chats.filter(c => c.name.toLowerCase().includes(q) || c.last.toLowerCase().includes(q)).forEach(c => {
+        const div = document.createElement("div");
+        div.className = "chat-item";
+        div.onclick = () => openChat(c.id);
+        div.innerHTML = `
+          <div class="avatar" style="background:${c.color}">${c.initials}</div>
+          <div class="chat-info">
+            <div class="chat-top">
+              <div class="chat-name">${c.name}</div>
+              <div class="chat-time ${c.unread ? 'unread' : ''}">${c.time}</div>
+            </div>
+            <div class="chat-bottom">
+              <div class="chat-msg">${c.last}</div>
+              ${c.unread ? `<div class="badge">${c.unread}</div>` : ""}
+            </div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function openChat(id) {
+      activeChatId = id;
+      const c = chats.find(x => x.id === id);
+      c.unread = 0;
+      saveChats();
+      renderChats();
+
+      document.getElementById("cvName").textContent = c.name;
+      document.getElementById("cvAvatar").textContent = c.initials;
+      document.getElementById("cvAvatar").style.background = c.color;
+      document.getElementById("cvStatus").textContent = "online";
+      document.getElementById("chatView").classList.add("open");
+      renderMessages();
+    }
+
+    function closeChat() {
+      document.getElementById("chatView").classList.remove("open");
+      activeChatId = null;
+    }
+
+    function renderMessages() {
+      const c = chats.find(x => x.id === activeChatId);
+      const box = document.getElementById("messages");
+      box.innerHTML = "";
+      c.msgs.forEach(m => {
+        const el = document.createElement("div");
+        el.className = `msg ${m.from}`;
+        el.innerHTML = `${m.text}<span class="msg-time">${m.time}${m.from === "out" ? ' <span class="ticks">✓✓</span>' : ""}</span>`;
+        box.appendChild(el);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // Casual natural replies for My Lifeline
+    const casualReplies = [
+      "Haan bolo, sun rahi hoon 😊",
+      "Acha, sach mein?",
+      "Hmm samajh gayi, phir kya hua?",
+      "Thik hai, aaram se batana.",
+      "Okay, main wait kar rahi hoon!"
+    ];
+
+    function sendMessage() {
+      const inp = document.getElementById("msgInput");
+      const text = inp.value.trim();
+      if (!text || !activeChatId) return;
+      const c = chats.find(x => x.id === activeChatId);
+      const t = nowTime();
+      c.msgs.push({ from: "out", text, time: t });
+      c.last = text;
+      c.time = t;
+      inp.value = "";
+      saveChats();
+      renderMessages();
+      renderChats();
+
+      if (c.id === "lifeline") {
+        document.getElementById("cvStatus").textContent = "typing...";
+        setTimeout(() => {
+          const reply = casualReplies[Math.floor(Math.random() * casualReplies.length)];
+          const rt = nowTime();
+          c.msgs.push({ from: "in", text: reply, time: rt });
+          c.last = reply;
+          c.time = rt;
+          saveChats();
+          if (activeChatId === "lifeline") {
+            document.getElementById("cvStatus").textContent = "online";
+            renderMessages();
+          }
+          renderChats();
+        }, 1200);
+      }
+    }
+
+    // Manual Reveal: tap profile name or 3-dots inside chat
+    function openSecretReveal() {
+      if (activeChatId !== "lifeline") return;
+      document.getElementById("secretModal").classList.add("open");
+      document.getElementById("revealInput").focus();
+    }
+
+    function closeSecretModal() {
+      document.getElementById("secretModal").classList.remove("open");
+    }
+
+    function sendRevealNow() {
+      const val = document.getElementById("revealInput").value.trim();
+      if (!val || activeChatId !== "lifeline") return;
+      closeSecretModal();
+      document.getElementById("revealInput").value = "";
+      document.getElementById("cvStatus").textContent = "typing...";
+      setTimeout(() => {
+        const c = chats.find(x => x.id === "lifeline");
+        const rt = nowTime();
+        const msg = `Mujhe aisa lag raha hai... ${val}! 😉`;
+        c.msgs.push({ from: "in", text: msg, time: rt });
+        c.last = msg;
+        c.time = rt;
+        saveChats();
+        if (activeChatId === "lifeline") {
+          document.getElementById("cvStatus").textContent = "online";
+          renderMessages();
         }
-
-        /**
-         * Renders the filtered chat list
-         */
-        function renderChats() {
-            const query = searchInput.value.trim().toLowerCase();
-            
-            const filtered = chatsData.filter(chat => {
-                const matchesSearch = chat.name.toLowerCase().includes(query) || chat.message.toLowerCase().includes(query);
-                if (!matchesSearch) return false;
-                if (activeFilter === 'unread') return chat.unread > 0;
-                if (activeFilter === 'favourites') return chat.isFav;
-                if (activeFilter === 'groups') return chat.isGroup;
-                return true;
-            });
-
-            if (filtered.length === 0) {
-                chatListEl.innerHTML = `<div class="text-center text-[#54656f] text-sm py-10">No chats found</div>`;
-                return;
-            }
-
-            chatListEl.innerHTML = filtered.map(chat => `
-                <div class="chat-row flex items-center gap-3.5 px-3.5 py-3 cursor-pointer transition-colors">
-                    <!-- Colored Initials Avatar -->
-                    <div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold text-[16px] shrink-0" style="background-color: ${chat.color};">
-                        ${chat.initials}
-                    </div>
-                    
-                    <!-- Chat Info -->
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between mb-0.5">
-                            <h2 class="text-[16px] font-medium text-[#111b21] truncate">${chat.name}</h2>
-                            <span class="text-[12px] ${chat.unread > 0 ? 'text-[#1daa61] font-medium' : 'text-[#667781]'} shrink-0 ml-2">${chat.time}</span>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <p class="text-[14px] text-[#667781] truncate flex items-center">
-                                ${getStatusIcon(chat.status)}
-                                <span class="truncate">${chat.message}</span>
-                            </p>
-                            ${chat.unread > 0 ? `<span class="bg-[#1daa61] text-white text-[11px] font-semibold min-w-[20px] h-[20px] px-1.5 rounded-full flex items-center justify-center shrink-0 ml-2">${chat.unread}</span>` : ''}
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // Filter chip clicks
-        document.querySelectorAll('.filter-chip').forEach(chip => {
-            chip.addEventListener('click', () => {
-                activeFilter = chip.dataset.filter;
-                document.querySelectorAll('.filter-chip').forEach(c => {
-                    c.classList.remove('bg-[#d8fdd2]', 'text-[#146c43]');
-                    c.classList.add('bg-[#f0f2f5]', 'text-[#54656f]');
-                });
-                chip.classList.remove('bg-[#f0f2f5]', 'text-[#54656f]');
-                chip.classList.add('bg-[#d8fdd2]', 'text-[#146c43]');
-                renderChats();
-            });
-        });
-
-        // Search input filtering
-        searchInput.addEventListener('input', renderChats);
-
-        /**
-         * HIDDEN FULLSCREEN LOGIC
-         * Smoothly enters fullscreen with WebKit fallback
-         */
-        function enterFullscreen() {
-            const elem = document.documentElement;
-            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
-            
-            if (!isFullscreen) {
-                if (elem.requestFullscreen) {
-                    elem.requestFullscreen().catch(() => {});
-                } else if (elem.webkitRequestFullscreen) {
-                    elem.webkitRequestFullscreen();
-                } else if (elem.msRequestFullscreen) {
-                    elem.msRequestFullscreen();
-                }
-            }
-        }
-
-        function exitFullscreen() {
-            if (document.exitFullscreen) {
-                document.exitFullscreen().catch(() => {});
-            } else if (document.webkitExitFullscreen) {
-                document.webkitExitFullscreen();
-            } else if (document.msExitFullscreen) {
-                document.msExitFullscreen();
-            }
-        }
-
-        // Attach enterFullscreen to Camera, Rupee, and all Bottom Nav items
-        document.querySelectorAll('.fs-trigger').forEach(el => {
-            el.addEventListener('click', () => {
-                enterFullscreen();
-            });
-        });
-
-        // 3-dots Menu: Enter fullscreen if not active, or exit fullscreen if already active
-        document.getElementById('btn-menu').addEventListener('click', () => {
-            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
-            if (isFullscreen) {
-                exitFullscreen();
-            } else {
-                enterFullscreen();
-            }
-        });
-
-        // Bottom Navigation visual active state switcher
-        document.querySelectorAll('.nav-item').forEach(item => {
-            item.addEventListener('click', () => {
-                document.querySelectorAll('.nav-item').forEach(n => {
-                    const pill = n.querySelector('.nav-pill');
-                    const label = n.querySelector('span:last-child');
-                    pill.classList.remove('bg-[#d8fdd2]', 'text-[#146c43]');
-                    pill.classList.add('bg-transparent', 'text-[#54656f]');
-                    label.classList.remove('font-semibold', 'text-[#111b21]');
-                    label.classList.add('font-medium', 'text-[#54656f]');
-                });
-                const activePill = item.querySelector('.nav-pill');
-                const activeLabel = item.querySelector('span:last-child');
-                activePill.classList.remove('bg-transparent', 'text-[#54656f]');
-                activePill.classList.add('bg-[#d8fdd2]', 'text-[#146c43]');
-                activeLabel.classList.remove('font-medium', 'text-[#54656f]');
-                activeLabel.classList.add('font-semibold', 'text-[#111b21]');
-            });
-        });
-
-        // Initial render
         renderChats();
-    </script>
+      }, 1000);
+    }
+
+    renderChats();
+  </script>
 </body>
 </html>
-```
