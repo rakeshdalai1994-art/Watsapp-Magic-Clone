@@ -94,26 +94,30 @@
     }
     .chip.active { background: #d9fdd3; color: #005c4b; font-weight: 600; }
 
-    #chat-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 84px; }
+    #chat-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 92px; }
     .chat-row {
       display: flex; align-items: center; gap: 12px;
-      padding: 10px 16px; cursor: pointer;
+      min-height: 70px; padding: 10px 16px; cursor: pointer;
+      position: relative; overflow: hidden; background: var(--wa-bg);
     }
     .chat-row:active { background: #f5f6f6; }
     .avatar {
-      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+      width: 48px; height: 48px; border-radius: 50%; flex: 0 0 48px;
       display: flex; align-items: center; justify-content: center;
       color: #fff; font-weight: 700; font-size: 15px; overflow: hidden;
       background: #008069;
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .chat-meta { flex: 1; min-width: 0; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; }
+    .chat-meta {
+      flex: 1 1 0; min-width: 0; overflow: hidden;
+      border-bottom: 1px solid #f0f2f5; padding-bottom: 10px;
+    }
     .chat-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .chat-name { font-size: 15.5px; font-weight: 600; color: var(--wa-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-time { font-size: 11.5px; color: var(--wa-muted); flex-shrink: 0; }
     .chat-time.unread { color: var(--wa-green-bright); font-weight: 600; }
     .chat-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 3px; }
-    .chat-preview { font-size: 13.5px; color: var(--wa-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-preview { font-size: 13.5px; color: var(--wa-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .badge-wrap { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .unread-badge {
       min-width: 20px; height: 20px; border-radius: 10px; padding: 0 6px;
@@ -121,7 +125,7 @@
       display: inline-flex; align-items: center; justify-content: center;
     }
     .fab-btn {
-      position: fixed; right: 16px; bottom: 76px; width: 54px; height: 54px;
+      position: fixed; right: 16px; bottom: 78px; width: 54px; height: 54px;
       border-radius: 16px; border: none; background: var(--wa-green-bright);
       color: #fff; font-size: 26px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
       cursor: pointer; z-index: 15;
@@ -139,7 +143,8 @@
     .nav-pill { padding: 2px 14px; border-radius: 14px; }
     .nav-item.active .nav-pill { background: #d9fdd3; color: #005c4b; }
     .nav-count {
-      position: absolute; top: -2px; right: 24%; background: #25d366; color: #fff;
+      position: absolute; top: 1px; right: calc(50% - 26px);
+      background: #25d366; color: #fff;
       font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px;
     }
 
@@ -369,7 +374,7 @@
         { id: "mmr", name: "🇮🇳🚆MMR signal 🚆🇮🇳", time: "1:36 PM", preview: "~ 😊: Congratulations Ganesh🎉", unread: 2, muted: true, type: "group" },
         { id: "bajaj", name: "Bajaj Markets", time: "12:15 PM", preview: "Dear Customer, there's an update re...", unread: 1 },
         { id: "family_time", name: "Its Family Time", time: "12:09 PM", preview: "My Mummy: Hmm", unread: 5, type: "group", fav: true },
-        { id: "rakesh_you", name: "Rakesh (You)", time: "11:46 AM", preview: "✓✓ <!DOCTYPE html> <html lang=\"hi\"> <hea..." },
+        { id: "rakesh_you", name: "Rakesh (You)", time: "11:46 AM", preview: "✓✓ HTML draft saved" },
         { id: "hdfc", name: "HDFC Bank Ltd", time: "11:34 AM", preview: "The Insta Loan eligibility details for you...", unread: 2 },
         { id: "iskcon", name: "ISKCON Bhiwandi", time: "7:40 AM", preview: "🙏 VAIKUNTHA EKADASHI & GITA JAY...", unread: 5 },
         { id: "hanuman", name: "श्री. बड़ा हनुमान मंदिर भुसावल", time: "7:17 AM", preview: "~ जय सियाराम।🙏🪷💐🌺🌹🌷: जय सिया...", unread: 2, type: "group" },
@@ -408,6 +413,14 @@
         { dir: "out", text: "Instagram Reel • 1:01", time: "9:40 PM" }
       ];
 
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
       function safeGet(key, fallback) {
         try {
           const v = localStorage.getItem(key);
@@ -437,10 +450,10 @@
         return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "WA";
       }
 
-      function renderDpHtml(contact, sizeClass) {
+      function renderDpHtml(contact) {
         const custom = customDps[contact.id];
-        if (custom) return `<img src="${custom}" alt="${contact.name}" />`;
-        return `<span>${getInitials(contact.name)}</span>`;
+        if (custom) return `<img src="${custom}" alt="${escapeHtml(contact.name)}" />`;
+        return `<span>${escapeHtml(getInitials(contact.name))}</span>`;
       }
 
       function renderChatList() {
@@ -456,15 +469,15 @@
         });
 
         listEl.innerHTML = filtered.map((c) => `
-          <div class="chat-row" data-id="${c.id}">
+          <div class="chat-row" data-id="${escapeHtml(c.id)}">
             <div class="avatar">${renderDpHtml(c)}</div>
             <div class="chat-meta">
               <div class="chat-top">
-                <div class="chat-name">${c.name}</div>
-                <div class="chat-time ${c.unread ? "unread" : ""}">${c.time}</div>
+                <div class="chat-name">${escapeHtml(c.name)}</div>
+                <div class="chat-time ${c.unread ? "unread" : ""}">${escapeHtml(c.time)}</div>
               </div>
               <div class="chat-bottom">
-                <div class="chat-preview">${c.preview}</div>
+                <div class="chat-preview">${escapeHtml(c.preview)}</div>
                 <div class="badge-wrap">
                   ${c.muted ? "🔇" : ""}
                   ${c.unread ? `<span class="unread-badge">${c.unread}</span>` : ""}
@@ -498,12 +511,12 @@
         const container = document.getElementById("messages-container");
         if (!container) return;
         container.innerHTML = lifelineMsgs.map((m) => {
-          if (m.type === "date") return `<div class="date-pill">${m.text}</div>`;
+          if (m.type === "date") return `<div class="date-pill">${escapeHtml(m.text)}</div>`;
           return `
-            <div class="msg-row ${m.dir}">
+            <div class="msg-row ${escapeHtml(m.dir)}">
               <div class="bubble">
-                <div>${m.text}</div>
-                <div class="msg-meta"><span>${m.time || ""}</span>${m.dir === "out" ? "<span>✓✓</span>" : ""}</div>
+                <div>${escapeHtml(m.text)}</div>
+                <div class="msg-meta"><span>${escapeHtml(m.time || "")}</span>${m.dir === "out" ? "<span>✓✓</span>" : ""}</div>
               </div>
             </div>
           `;
@@ -661,11 +674,11 @@
           <div class="dp-item">
             <div class="dp-left">
               <div class="avatar dp-mini">${renderDpHtml(c)}</div>
-              <span style="font-size:14px;font-weight:500;">${c.name}</span>
+              <span style="font-size:14px;font-weight:500;">${escapeHtml(c.name)}</span>
             </div>
             <div style="display:flex;gap:6px;">
-              <button class="btn btn-primary" style="padding:6px 10px;" data-upload="${c.id}">Upload</button>
-              <button class="btn btn-neutral" style="padding:6px 10px;" data-clear="${c.id}">Remove</button>
+              <button class="btn btn-primary" style="padding:6px 10px;" data-upload="${escapeHtml(c.id)}">Upload</button>
+              <button class="btn btn-neutral" style="padding:6px 10px;" data-clear="${escapeHtml(c.id)}">Remove</button>
             </div>
           </div>
         `).join("");
