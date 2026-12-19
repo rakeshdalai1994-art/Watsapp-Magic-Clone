@@ -9,24 +9,20 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: #FFFFFF; color: #111B21; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 
-    /* Top Header */
     .header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 8px; background: #FFFFFF; flex-shrink: 0; }
     .brand { font-size: 23px; font-weight: 700; color: #1DA851; letter-spacing: -0.4px; }
     .header-actions { display: flex; align-items: center; gap: 18px; color: #111B21; }
     .icon-btn { background: none; border: none; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #111B21; font-size: 20px; }
 
-    /* Search Bar */
     .search-wrap { padding: 4px 16px 8px; background: #FFFFFF; flex-shrink: 0; }
     .search-box { display: flex; align-items: center; gap: 10px; background: #F0F2F5; border-radius: 24px; padding: 9px 14px; color: #54656F; font-size: 15px; }
     .search-box input { border: none; background: transparent; outline: none; width: 100%; font-size: 15px; color: #111B21; }
 
-    /* Filter Chips */
     .chips { display: flex; gap: 8px; padding: 4px 16px 10px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip { padding: 6px 14px; border-radius: 18px; background: #F0F2F5; color: #54656F; font-size: 13px; font-weight: 600; white-space: nowrap; border: none; cursor: pointer; }
     .chip.active { background: #D8FDD2; color: #146B3A; }
 
-    /* Chat List */
     .chat-list { flex: 1; overflow-y: auto; padding-bottom: 80px; }
     .chat-item { display: flex; align-items: center; padding: 10px 16px; gap: 13px; cursor: pointer; }
     .chat-item:active { background: #F5F6F6; }
@@ -40,10 +36,8 @@
     .chat-msg { font-size: 14px; color: #667781; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .badge { background: #1DA851; color: #FFF; font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 5px; flex-shrink: 0; }
 
-    /* FAB */
     .fab { position: fixed; right: 16px; bottom: 82px; width: 54px; height: 54px; border-radius: 16px; background: #1DA851; color: #FFF; border: none; box-shadow: 0 3px 10px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 26px; cursor: pointer; z-index: 5; }
 
-    /* Bottom Navigation */
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: #FFFFFF; border-top: 1px solid #E9EDEF; display: flex; align-items: center; justify-content: space-around; z-index: 10; }
     .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; color: #111B21; font-size: 12px; font-weight: 500; width: 25%; }
     .nav-pill { padding: 4px 18px; border-radius: 16px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 19px; }
@@ -51,7 +45,6 @@
     .nav-item.active { font-weight: 700; }
     .nav-badge { position: absolute; top: -2px; right: 6px; background: #1DA851; color: #FFF; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
 
-    /* Chat View Screen */
     .chat-view { position: fixed; inset: 0; background: #EFEAE2; display: none; flex-direction: column; z-index: 50; }
     .chat-view.open { display: flex; }
     .cv-header { background: #FFFFFF; padding: 8px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #E9EDEF; flex-shrink: 0; }
@@ -64,6 +57,7 @@
     .cv-actions { display: flex; gap: 14px; padding-right: 4px; }
 
     .messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .date-divider { align-self: center; background: #FFFFFF; color: #54656F; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 8px; margin: 8px 0; box-shadow: 0 1px 1px rgba(0,0,0,0.08); }
     .msg { max-width: 78%; padding: 7px 10px 6px; border-radius: 10px; font-size: 14.5px; line-height: 1.35; position: relative; word-wrap: break-word; box-shadow: 0 1px 1px rgba(0,0,0,0.08); }
     .msg.in { align-self: flex-start; background: #FFFFFF; border-top-left-radius: 2px; }
     .msg.out { align-self: flex-end; background: #D9FDD3; border-top-right-radius: 2px; }
@@ -75,12 +69,12 @@
     .input-wrap input { border: none; outline: none; flex: 1; font-size: 15px; background: transparent; color: #111B21; }
     .send-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: #1DA851; color: #FFF; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 
-    /* Manual Reveal Modal */
     .secret-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
     .secret-modal.open { display: flex; }
-    .secret-card { background: #FFF; border-radius: 16px; padding: 18px; width: 100%; max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-    .secret-card h3 { font-size: 16px; margin-bottom: 10px; }
-    .secret-card input { width: 100%; padding: 10px; border: 1px solid #CFD8DC; border-radius: 8px; font-size: 15px; margin-bottom: 12px; }
+    .secret-card { background: #FFF; border-radius: 16px; padding: 18px; width: 100%; max-width: 340px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+    .secret-card h3 { font-size: 16px; margin-bottom: 8px; }
+    .secret-card p { font-size: 12px; color: #667781; margin-bottom: 10px; }
+    .secret-card input { width: 100%; padding: 10px; border: 1px solid #CFD8DC; border-radius: 8px; font-size: 14px; margin-bottom: 10px; }
     .secret-row { display: flex; gap: 8px; justify-content: flex-end; }
     .btn { padding: 8px 14px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
     .btn-primary { background: #1DA851; color: #FFF; }
@@ -168,29 +162,82 @@
 
   <div class="secret-modal" id="secretModal">
     <div class="secret-card">
-      <h3>Set Reveal Text / Number</h3>
-      <input type="text" id="revealInput" placeholder="e.g. 72 या आपका नंबर/वर्ड" />
+      <h3>Manual Reveal (My Lifeline)</h3>
+      <p>जो रिवील करना है वह लिखें; नीचे वैकल्पिक AI Proxy URL भी सेव कर सकते हैं।</p>
+      <input type="text" id="revealInput" placeholder="Reveal text / number (e.g. 72)" />
+      <input type="url" id="endpointInput" placeholder="Optional Worker/Proxy URL" />
       <div class="secret-row">
         <button class="btn btn-ghost" onclick="closeSecretModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="sendRevealNow()">Send Reply</button>
+        <button class="btn btn-ghost" onclick="saveEndpoint()">Save URL</button>
+        <button class="btn btn-primary" onclick="sendRevealNow()">Reveal</button>
       </div>
     </div>
   </div>
 
   <script>
+    const STORAGE_KEY = "wa_real_chats_v12";
+    const ENDPOINT_KEY = "lifeline_ai_endpoint";
+
     function toggleFullScreen() {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
       }
     }
 
-    const STORAGE_KEY = "wa_real_chats_v4";
-
     const defaultChats = [
-      { id: "lifeline", name: "My Lifeline", initials: "ML", color: "#D81B60", last: "Hii, kya kar rahe ho?", time: "Yesterday", unread: 0, msgs: [
-        { from: "in", text: "Hii, kya kar rahe ho?", time: "9:10 PM" },
-        { from: "out", text: "Bas abhi ghar pe hoon, tum batao?", time: "9:12 PM" }
-      ]},
+      {
+        id: "lifeline",
+        name: "My Lifeline",
+        initials: "ML",
+        color: "#D81B60",
+        last: "Ok",
+        time: "1:07 PM",
+        unread: 0,
+        msgs: [
+          { from: "out", text: "❤️", time: "7:33 AM" },
+          { from: "out", text: "Thanks dr for this beautiful status for me", time: "7:33 AM" },
+          { from: "in", text: "Good morning baby 😘", time: "9:14 AM" },
+          { from: "in", text: "You fulfilled every part of this 😍", time: "9:24 AM" },
+          { from: "in", text: "Thanks dr", time: "9:24 AM" },
+          { from: "out", text: "😇", time: "9:24 AM" },
+          { from: "in", text: "Good boy", time: "7:18 PM" },
+          { from: "out", text: "📹 Video call • 53 sec", time: "9:06 PM" },
+          { from: "in", text: "Dhana soilani", time: "11:22 PM" },
+          { from: "in", text: "Call karibi", time: "11:23 PM" },
+          { from: "in", text: "I'm missing you 😭", time: "11:36 PM" },
+          { from: "in", text: "Pls tame kebe mana dukha karibani kou bi karanha pain", time: "11:36 PM" },
+          { from: "in", text: "Tamara jaha darkar mu debi", time: "11:37 PM" },
+          { from: "in", text: "Paisa pain bi kebe mana dukha karibani , mo pakhare bht paisa achhi , jete ichha kharcha kara", time: "11:38 PM" },
+          { from: "in", text: "Bas tame khusi re ruha", time: "11:38 PM" },
+          { type: "date", text: "December 8, 2026" },
+          { from: "out", text: "🥰", time: "6:59 AM" },
+          { from: "out", text: "🎙️ Voice message (0:03)", time: "11:45 AM" },
+          { from: "in", text: "Wow mast heichi ta", time: "12:43 PM" },
+          { from: "out", text: "Ei dita bhitaru kauta besi bhala laguchi", time: "12:47 PM" },
+          { from: "out", text: "📷 Photos (+2)", time: "1:17 PM" },
+          { from: "out", text: "Mate senior sir rakhideichanti gote kama re", time: "1:40 PM" },
+          { from: "out", text: "🎥 Car judgement Driving lessons", time: "8:56 AM" },
+          { from: "in", text: "Hn yia bi easy way re bujhauchi", time: "11:04 AM" },
+          { from: "out", text: "Bahut ajib katha heichi regarding shukla sir.", time: "11:04 AM" },
+          { from: "out", text: "Pare kahuchi free heiki", time: "11:04 AM" },
+          { from: "in", text: "Hn ki", time: "11:34 AM" },
+          { from: "in", text: "Hau phn kariba", time: "11:34 AM" },
+          { from: "out", text: "Confirm karibi", time: "9:02 PM" },
+          { from: "out", text: "Friend request patheichi", time: "9:02 PM" },
+          { type: "date", text: "Thursday" },
+          { from: "in", text: "Rider waiting to deliver Product from ISKCON AWB :1319461429854. Delivery OTP 8535 -XpressBees", time: "11:43 AM" },
+          { from: "in", text: "Hn karidia", time: "11:48 AM" },
+          { from: "out", text: "🍽️ Photo", time: "7:41 PM" },
+          { from: "in", text: "📹 Video call • 5 min", time: "9:13 PM" },
+          { type: "date", text: "Yesterday" },
+          { from: "out", text: "📹 Video call • 1 min", time: "12:57 PM" },
+          { from: "in", text: "Missed video call", time: "12:57 PM" },
+          { from: "in", text: "Tame kerebelu phn katideicha", time: "1:00 PM" },
+          { from: "in", text: "Mu dhariki rakhichi", time: "1:01 PM" },
+          { from: "in", text: "Mu suaki call karuchi", time: "1:06 PM" },
+          { from: "out", text: "Ok", time: "1:07 PM" }
+        ]
+      },
       { id: "mmr", name: "🇮🇳🚆 MMR signal 🚆🇮🇳", initials: "MS", color: "#2E7D32", last: "~ 😊: Congratulations Ganesh 🎉", time: "1:36 PM", unread: 2, msgs: [] },
       { id: "bajaj", name: "Bajaj Markets", initials: "BM", color: "#1565C0", last: "Dear Customer, there's an update re...", time: "1:15 PM", unread: 0, msgs: [] },
       { id: "family", name: "Its Family Time", initials: "FT", color: "#EF6C00", last: "My Mummy: Hmm", time: "12:09 PM", unread: 5, msgs: [] },
@@ -213,6 +260,7 @@
 
     let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultChats;
     let activeChatId = null;
+    const recentReplies = [];
 
     function saveChats() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
@@ -276,6 +324,13 @@
       const box = document.getElementById("messages");
       box.innerHTML = "";
       c.msgs.forEach(m => {
+        if (m.type === "date") {
+          const d = document.createElement("div");
+          d.className = "date-divider";
+          d.textContent = m.text;
+          box.appendChild(d);
+          return;
+        }
         const el = document.createElement("div");
         el.className = `msg ${m.from}`;
         el.innerHTML = `${m.text}<span class="msg-time">${m.time}${m.from === "out" ? ' <span class="ticks">✓✓</span>' : ""}</span>`;
@@ -284,42 +339,79 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function generateSmartReply(text) {
-      const t = text.toLowerCase();
-      if (t.includes("good morning") || t.includes("gm") || t.includes("सुप्रभात")) return "Good morning! ☀️ Aaj ka din kaisa shuru hua?";
-      if (t.includes("good night") || t.includes("gn")) return "Good night! Sweet dreams, aaram se sona 😊";
-      if (t.includes("hi") || t.includes("hello") || t.includes("hey") || t.includes("hii")) return "Hey! Kaise ho? Kya chal raha hai?";
-      if (t.includes("kaise ho") || t.includes("kaisi ho") || t.includes("how are you")) return "Main bilkul theek hoon! Tum batao, sab badhiya?";
-      if (t.includes("kya kar") || t.includes("what are you doing")) return "Bas yahin hoon, tumse baat kar rahi hoon 😊 Tum kya kar rahe ho?";
-      if (t.includes("time") || t.includes("samay") || t.includes("kitna baja")) return `Abhi ${nowTime()} ho rahe hain.`;
-      if (t.includes("khana") || t.includes("dinner") || t.includes("lunch") || t.includes("breakfast")) return "Haan khana ho gaya, tumne kha liya kya?";
-      if (t.includes("office") || t.includes("kaam") || t.includes("work")) return "Office ka kaam kaisa chal raha hai? Zyada load mat lena.";
-      if (t.includes("bye") || t.includes("tata")) return "Okay bye! Baad mein baat karte hain.";
-      if (t.includes("love") || t.includes("miss")) return "Aww, that's so sweet! ❤️";
-      if (t.includes("thank")) return "Welcome yaar, isme thank you ki kya baat hai! 😊";
-      if (t.includes("?") || t.includes("kya") || t.includes("kyu") || t.includes("kaise")) {
-        const qReplies = [
-          "Hmm, accha sawal hai! Tumhara kya manna hai?",
-          "Mujhe lagta hai thoda soch ke karna sahi rahega.",
-          "Sahi baat hai, iske baare mein thoda aur batao na."
-        ];
-        return qReplies[Math.floor(Math.random() * qReplies.length)];
+    function pickReply(pool) {
+      const fresh = pool.filter(r => !recentReplies.includes(r));
+      const list = fresh.length ? fresh : pool;
+      const chosen = list[Math.floor(Math.random() * list.length)];
+      recentReplies.push(chosen);
+      if (recentReplies.length > 8) recentReplies.shift();
+      return chosen;
+    }
+
+    function naturalWifeFallback(text) {
+      const t = text.toLowerCase().trim();
+      if (t.includes("krishna") || t.includes("babu") || t.includes("chua")) {
+        return pickReply([
+          "Chua abhi yahin khel raha hai 😊",
+          "Mast hai, tumhare baare me pooch raha tha."
+        ]);
       }
-      const fallbacks = [
-        "Accha, phir kya hua?",
-        "Haan yaar, main bhi yahi soch rahi thi.",
-        "Sahi kaha tumne 😊",
-        "Ohhh, sach mein? Interesting!",
-        "Theek hai, aaram se batana."
-      ];
-      return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+      if (t.includes("lunch") || t.includes("khana") || t.includes("kha")) {
+        return pickReply([
+          "Hn ho gaya, tum khaila ki?",
+          "Bas thoda bacha hai, bhookh lagichi?"
+        ]);
+      }
+      if (t.includes("good morning") || t.includes("gm")) {
+        return pickReply([
+          "Good morning baby 😘 chai pila ki?",
+          "Subah-subah yaad aa gala 😊"
+        ]);
+      }
+      if (t.endsWith("?") || t.includes("kya") || t.includes("kn") || t.includes("kemiti")) {
+        return pickReply([
+          "Kichi nahi, tum ku wait karuthili.",
+          "Buja nahi, au tk clear kahiba?"
+        ]);
+      }
+      return pickReply([
+        "Hn baby, sunuchi.",
+        "Achha, pare phn karibi.",
+        "Thik achhi, khusi re ruha ❤️"
+      ]);
+    }
+
+    async function generateLifelineReply(text, history) {
+      const endpoint = (localStorage.getItem(ENDPOINT_KEY) || "").trim();
+      if (endpoint) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5000);
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              system: "Reply like a caring, realistic wife on WhatsApp in short Odia-Hinglish/Hindi/English (2-10 words). Ask a short clarifying question if unclear. Never repeat robotic templates.",
+              history: history.filter(m => m.type !== "date").slice(-8),
+              message: text
+            })
+          });
+          clearTimeout(timer);
+          const data = await res.json();
+          if (data && data.reply) return data.reply;
+        } catch (_) {}
+      }
+      return naturalWifeFallback(text);
     }
 
     function sendMessage() {
       const inp = document.getElementById("msgInput");
       const text = inp.value.trim();
       if (!text || !activeChatId) return;
-      const c = chats.find(x => x.id === activeChatId);
+      const targetId = activeChatId;
+      const c = chats.find(x => x.id === targetId);
+      const historySnapshot = [...c.msgs];
       const t = nowTime();
       c.msgs.push({ from: "out", text, time: t });
       c.last = text;
@@ -329,26 +421,33 @@
       renderMessages();
       renderChats();
 
-      if (c.id === "lifeline") {
-        document.getElementById("cvStatus").textContent = "typing...";
-        setTimeout(() => {
-          const reply = generateSmartReply(text);
-          const rt = nowTime();
-          c.msgs.push({ from: "in", text: reply, time: rt });
-          c.last = reply;
-          c.time = rt;
-          saveChats();
-          if (activeChatId === "lifeline") {
-            document.getElementById("cvStatus").textContent = "online";
-            renderMessages();
-          }
-          renderChats();
-        }, 1000);
+      if (targetId === "lifeline") {
+        const statusEl = document.getElementById("cvStatus");
+        if (activeChatId === "lifeline") statusEl.textContent = "online";
+        const readPause = 700 + Math.floor(Math.random() * 500);
+        setTimeout(async () => {
+          if (activeChatId === "lifeline") statusEl.textContent = "typing...";
+          const reply = await generateLifelineReply(text, historySnapshot);
+          const typingMs = Math.min(2800, Math.max(1100, reply.length * 45));
+          setTimeout(() => {
+            const rt = nowTime();
+            c.msgs.push({ from: "in", text: reply, time: rt });
+            c.last = reply;
+            c.time = rt;
+            saveChats();
+            if (activeChatId === "lifeline") {
+              statusEl.textContent = "online";
+              renderMessages();
+            }
+            renderChats();
+          }, typingMs);
+        }, readPause);
       }
     }
 
     function openSecretReveal() {
       if (activeChatId !== "lifeline") return;
+      document.getElementById("endpointInput").value = localStorage.getItem(ENDPOINT_KEY) || "";
       document.getElementById("secretModal").classList.add("open");
       document.getElementById("revealInput").focus();
     }
@@ -357,26 +456,37 @@
       document.getElementById("secretModal").classList.remove("open");
     }
 
+    function saveEndpoint() {
+      const val = document.getElementById("endpointInput").value.trim();
+      if (val) localStorage.setItem(ENDPOINT_KEY, val);
+      else localStorage.removeItem(ENDPOINT_KEY);
+      closeSecretModal();
+    }
+
     function sendRevealNow() {
       const val = document.getElementById("revealInput").value.trim();
       if (!val || activeChatId !== "lifeline") return;
-      closeSecretModal();
+      saveEndpoint();
       document.getElementById("revealInput").value = "";
-      document.getElementById("cvStatus").textContent = "typing...";
+      const statusEl = document.getElementById("cvStatus");
+      statusEl.textContent = "online";
       setTimeout(() => {
-        const c = chats.find(x => x.id === "lifeline");
-        const rt = nowTime();
-        const msg = `Mujhe aisa lag raha hai... ${val}! 😉`;
-        c.msgs.push({ from: "in", text: msg, time: rt });
-        c.last = msg;
-        c.time = rt;
-        saveChats();
-        if (activeChatId === "lifeline") {
-          document.getElementById("cvStatus").textContent = "online";
-          renderMessages();
-        }
-        renderChats();
-      }, 1000);
+        if (activeChatId === "lifeline") statusEl.textContent = "typing...";
+        setTimeout(() => {
+          const c = chats.find(x => x.id === "lifeline");
+          const rt = nowTime();
+          const msg = `Mate laguchi... ${val}! 😉`;
+          c.msgs.push({ from: "in", text: msg, time: rt });
+          c.last = msg;
+          c.time = rt;
+          saveChats();
+          if (activeChatId === "lifeline") {
+            statusEl.textContent = "online";
+            renderMessages();
+          }
+          renderChats();
+        }, 1200);
+      }, 700);
     }
 
     renderChats();
