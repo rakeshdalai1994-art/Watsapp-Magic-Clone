@@ -1,1487 +1,484 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>WhatsApp</title>
-<style>
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-    margin: 0;
-    padding: 0;
-  }
-  html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: #111b21;
-    color: #111b21;
-  }
-  button {
-    font-family: inherit;
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: inherit;
-  }
-  input, textarea {
-    font-family: inherit;
-    border: none;
-    outline: none;
-    background: transparent;
-  }
-  .hidden { display: none !important; }
-  .app {
-    position: relative;
-    width: 100%;
-    max-width: 440px;
-    height: 100%;
-    margin: 0 auto;
-    background: #ffffff;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .no-scroll::-webkit-scrollbar { display: none; }
-  .no-scroll { -ms-overflow-style: none; scrollbar-width: none; }
-
-  /* ===== VIEW 1: CHAT LIST ===== */
-  .view {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-    background: #fff;
-  }
-  .chat-screen {
-    position: absolute;
-    inset: 0;
-    z-index: 20;
-  }
-  .wa-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px 8px;
-    background: #fff;
-    flex-shrink: 0;
-  }
-  .wa-logo {
-    font-size: 23px;
-    font-weight: 700;
-    letter-spacing: -0.4px;
-    color: #1daa61;
-    user-select: none;
-    cursor: pointer;
-  }
-  .wa-header-actions {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    color: #111b21;
-  }
-  .rupee-icon {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 1.7px solid #111b21;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .search-wrap {
-    padding: 0 12px 10px;
-    background: #fff;
-    flex-shrink: 0;
-  }
-  .search-bar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: #f0f2f5;
-    border-radius: 999px;
-    padding: 9px 14px;
-    color: #667781;
-  }
-  .search-bar input {
-    width: 100%;
-    font-size: 15px;
-    color: #111b21;
-  }
-  .chips {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 12px 10px;
-    overflow-x: auto;
-    background: #fff;
-    flex-shrink: 0;
-  }
-  .chip {
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 500;
-    background: #f0f2f5;
-    color: #54656f;
-    white-space: nowrap;
-  }
-  .chip.active {
-    background: #d8fdd2;
-    color: #0b5c2f;
-  }
-  .chat-list {
-    flex: 1;
-    overflow-y: auto;
-    padding-bottom: 84px;
-    background: #fff;
-  }
-  .chat-row {
-    display: flex;
-    align-items: center;
-    padding: 10px 14px;
-    gap: 12px;
-    cursor: pointer;
-  }
-  .chat-row:active { background: #f5f6f6; }
-  .avatar {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-weight: 600;
-    font-size: 15px;
-    flex-shrink: 0;
-    overflow: hidden;
-  }
-  .avatar-sm {
-    width: 36px;
-    height: 36px;
-    font-size: 13px;
-  }
-  .chat-meta {
-    flex: 1;
-    min-width: 0;
-  }
-  .chat-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .chat-name {
-    font-size: 16px;
-    font-weight: 600;
-    color: #111b21;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .chat-time {
-    font-size: 12px;
-    color: #667781;
-    flex-shrink: 0;
-  }
-  .chat-time.unread {
-    color: #1daa61;
-    font-weight: 600;
-  }
-  .chat-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 2px;
-  }
-  .chat-preview {
-    font-size: 14px;
-    color: #667781;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-  }
-  .badge {
-    background: #1daa61;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 6px;
-    border-radius: 999px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .fab {
-    position: absolute;
-    right: 14px;
-    bottom: 82px;
-    width: 54px;
-    height: 54px;
-    border-radius: 16px;
-    background: #1daa61;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    z-index: 5;
-  }
-  .bottom-nav {
-    height: 66px;
-    background: #fff;
-    border-top: 1px solid #f0f2f5;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    flex-shrink: 0;
-    z-index: 10;
-  }
-  .nav-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    flex: 1;
-    color: #54656f;
-    font-size: 12px;
-    font-weight: 500;
-  }
-  .nav-item.active {
-    color: #111b21;
-    font-weight: 700;
-  }
-  .nav-pill {
-    position: relative;
-    padding: 3px 18px;
-    border-radius: 999px;
-  }
-  .nav-item.active .nav-pill {
-    background: #d8fdd2;
-    color: #0b5c2f;
-  }
-  .nav-badge {
-    position: absolute;
-    top: -3px;
-    right: 8px;
-    background: #1daa61;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 1px 5px;
-    border-radius: 999px;
-  }
-
-  /* ===== VIEW 2: CHAT SCREEN ===== */
-  .chat-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 10px;
-    background: #fff;
-    border-bottom: 1px solid #e9edef;
-    flex-shrink: 0;
-  }
-  .chat-header-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    flex: 1;
-  }
-  .chat-header-info {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .chat-header-name {
-    font-size: 16px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .chat-header-status {
-    font-size: 12px;
-    color: #667781;
-    height: 15px;
-  }
-  .chat-header-status.online {
-    color: #1daa61;
-    font-weight: 500;
-  }
-  .chat-header-right {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding-right: 4px;
-  }
-
-  /* Wallpapers (Pure CSS, Zero External Images) */
-  .bg-light {
-    background-color: #efeae2;
-    background-image: radial-gradient(rgba(0,0,0,0.045) 1px, transparent 1px),
-                      radial-gradient(rgba(0,0,0,0.03) 1px, #efeae2 1px);
-    background-size: 26px 26px;
-    background-position: 0 0, 13px 13px;
-  }
-  .bg-blue {
-    background-color: #0288d1;
-    background-image:
-      linear-gradient(125deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.18) 2%, transparent 2%, transparent 48%, rgba(255,255,255,0.22) 48%, rgba(255,255,255,0.22) 50%, transparent 50%),
-      linear-gradient(155deg, rgba(0,188,212,0.5) 0%, rgba(2,119,189,0.85) 55%, rgba(1,87,155,0.95) 100%),
-      repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 18px);
-  }
-  .messages {
-    flex: 1;
-    overflow-y: auto;
-    padding: 10px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-  .encrypt-note {
-    align-self: center;
-    background: #fff3c4;
-    color: #54656f;
-    font-size: 11px;
-    padding: 5px 11px;
-    border-radius: 8px;
-    text-align: center;
-    max-width: 88%;
-    margin: 4px 0;
-    box-shadow: 0 1px 1px rgba(0,0,0,0.08);
-  }
-  .bubble {
-    max-width: 78%;
-    padding: 6px 10px 4px;
-    font-size: 14.5px;
-    line-height: 1.35;
-    border-radius: 10px;
-    box-shadow: 0 1px 1px rgba(11,20,26,0.15);
-    word-wrap: break-word;
-  }
-  .bubble-in {
-    align-self: flex-start;
-    background: #fff;
-    color: #111b21;
-    border-top-left-radius: 2px;
-  }
-  .bubble-out {
-    align-self: flex-end;
-    background: #d9fdd3;
-    color: #111b21;
-    border-top-right-radius: 2px;
-  }
-  .bubble-out-blue {
-    align-self: flex-end;
-    background: #144d73;
-    color: #fff;
-    border-top-right-radius: 2px;
-  }
-  .bubble-time {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 3px;
-    font-size: 10.5px;
-    color: #667781;
-    margin-top: 2px;
-  }
-  .bubble-out-blue .bubble-time {
-    color: rgba(255,255,255,0.75);
-  }
-
-  /* Special Cards: Reel & Video Call */
-  .reel-wrap {
-    align-self: flex-end;
-    position: relative;
-    margin-bottom: 12px;
-    max-width: 84%;
-  }
-  .reel-card {
-    width: 230px;
-    border-radius: 14px;
-    overflow: hidden;
-    background: #144d73;
-    color: #fff;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.22);
-  }
-  .reel-thumb {
-    height: 138px;
-    background: linear-gradient(135deg, #5d4037, #8d6e63, #212121);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-  }
-  .reel-play {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: rgba(0,0,0,0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .reel-dur {
-    position: absolute;
-    bottom: 8px;
-    left: 8px;
-    background: rgba(0,0,0,0.55);
-    padding: 2px 7px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .reel-body {
-    padding: 8px 10px 6px;
-    font-size: 13px;
-  }
-  .reel-react {
-    position: absolute;
-    bottom: -10px;
-    right: 8px;
-    background: #fff;
-    border-radius: 999px;
-    padding: 2px 6px;
-    font-size: 14px;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
-  }
-  .vcall-card {
-    align-self: flex-start;
-    background: #fff;
-    border-radius: 10px;
-    border-top-left-radius: 2px;
-    padding: 8px 12px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 1px 1px rgba(0,0,0,0.14);
-    min-width: 175px;
-  }
-  .vcall-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: #f0f2f5;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* Typing dots */
-  .typing-row {
-    padding: 0 12px 6px;
-  }
-  .typing-bubble {
-    display: inline-flex;
-    gap: 4px;
-    background: #fff;
-    padding: 10px 14px;
-    border-radius: 10px;
-    border-top-left-radius: 2px;
-    box-shadow: 0 1px 1px rgba(0,0,0,0.12);
-  }
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #8696a0;
-    animation: pulse 1.2s infinite ease-in-out;
-  }
-  .dot:nth-child(2) { animation-delay: 0.2s; }
-  .dot:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes pulse {
-    0%, 80%, 100% { opacity: 0.3; transform: scale(0.85); }
-    40% { opacity: 1; transform: scale(1); }
-  }
-
-  /* Input Bar */
-  .footer {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 7px 8px;
-    flex-shrink: 0;
-    position: relative;
-  }
-  .input-pill {
-    flex: 1;
-    background: #fff;
-    border-radius: 999px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-    min-width: 0;
-  }
-  .input-pill input {
-    flex: 1;
-    font-size: 16px;
-    color: #111b21;
-    min-width: 0;
-  }
-  .send-btn {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    background: #12557d;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    flex-shrink: 0;
-  }
-  .rec-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #ef4444;
-    animation: pulse 1s infinite;
-  }
-
-  /* Emoji Picker */
-  .emoji-drawer {
-    background: #f0f2f5;
-    border-top: 1px solid #d1d7db;
-    padding: 8px 10px;
-    max-height: 190px;
-    overflow-y: auto;
-    flex-shrink: 0;
-  }
-  .emoji-grid {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    gap: 4px;
-    text-align: center;
-  }
-  .emoji-grid button {
-    font-size: 24px;
-    padding: 4px 0;
-    border-radius: 8px;
-  }
-  .emoji-grid button:active { background: #d9dee2; }
-
-  /* Attachment Sheet */
-  .attach-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.25);
-    z-index: 30;
-    display: flex;
-    align-items: flex-end;
-    padding: 0 12px 68px;
-  }
-  .attach-sheet {
-    width: 100%;
-    background: #fff;
-    border-radius: 16px;
-    padding: 18px 12px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px 8px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-  }
-  .attach-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: #54656f;
-    font-weight: 500;
-  }
-  .attach-circle {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-size: 20px;
-  }
-
-  /* Voice Note Bubble */
-  .vn-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 195px;
-  }
-  .vn-bars {
-    display: flex;
-    align-items: center;
-    gap: 2.5px;
-    height: 22px;
-  }
-  .vn-bar {
-    width: 2.5px;
-    border-radius: 2px;
-    background: rgba(255,255,255,0.45);
-  }
-  .vn-bar.lit { background: #53bdeb; }
-  .bubble-out .vn-bar { background: rgba(0,0,0,0.2); }
-  .bubble-out .vn-bar.lit { background: #1daa61; }
-
-  /* Secret Modal */
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.6);
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .modal-card {
-    width: 100%;
-    max-width: 350px;
-    background: #fff;
-    border-radius: 16px;
-    padding: 18px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
-  }
-  .modal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-  .modal-field {
-    margin-bottom: 12px;
-  }
-  .modal-field label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: #54656f;
-    margin-bottom: 4px;
-  }
-  .modal-input {
-    width: 100%;
-    border: 1px solid #d1d7db;
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 14px;
-    background: #f9fafb;
-  }
-  .modal-btn {
-    padding: 10px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    text-align: center;
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WhatsApp</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Base styling for authentic Android feel */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #ffffff;
+            color: #111b21;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            height: 100dvh; /* Dynamic viewport height for mobile browsers */
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        /* Hide scrollbars while keeping scrollability */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Authentic ripple / active press feedback */
+        .tap-feedback:active {
+            background-color: rgba(0, 0, 0, 0.06);
+        }
+        .chat-row:active {
+            background-color: #f5f6f6;
+        }
+        /* Meta AI gradient ring */
+        .meta-ai-ring {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: conic-gradient(from 180deg at 50% 50%, #0064e0 0deg, #a238ff 120deg, #ff3e7f 240deg, #0064e0 360deg);
+            padding: 2.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .meta-ai-inner {
+            width: 100%;
+            height: 100%;
+            background-color: #f0f2f5;
+            border-radius: 50%;
+        }
+        /* Bottom nav active pill transition */
+        .nav-pill {
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+    </style>
 </head>
-<body>
-<div class="app">
+<body class="bg-white">
 
-  <!-- ==================== VIEW 1: CHATS LIST ==================== -->
-  <div id="chatListView" class="view">
-    <header class="wa-header">
-      <div id="waLogo" class="wa-logo" title="Long press for Secret Setup">WhatsApp</div>
-      <div class="wa-header-actions">
-        <button type="button" class="rupee-icon" aria-label="Pay">₹</button>
-        <button type="button" aria-label="Camera">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        </button>
-        <button type="button" id="mainMenuBtn" aria-label="Menu">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
-        </button>
-      </div>
-    </header>
+    <!-- Main Mobile Container (Centered on desktop, full width on mobile) -->
+    <div class="w-full max-w-md mx-auto h-full flex flex-col bg-white relative shadow-none sm:shadow-2xl overflow-hidden">
 
-    <div class="search-wrap">
-      <div class="search-bar">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="searchInput" type="text" placeholder="Ask Meta AI or Search" />
-      </div>
+        <!-- 1. Top Header Bar -->
+        <header class="flex items-center justify-between px-4 pt-3 pb-2 bg-white shrink-0 z-10">
+            <!-- WhatsApp Logo Text -->
+            <h1 class="text-[22px] font-bold tracking-tight text-[#1daa61]">WhatsApp</h1>
+            
+            <!-- Action Icons (Hidden Fullscreen Triggers) -->
+            <div class="flex items-center gap-1">
+                <!-- QR / Rupee Payment Icon -->
+                <button id="btn-rupee" aria-label="Payments" class="fs-trigger p-2.5 rounded-full tap-feedback text-[#111b21] flex items-center justify-center">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9.5"></circle>
+                        <path d="M9 8.5h6M9 11.5h6M12.5 8.5c1.5 0 2 1 2 1.5s-.5 1.5-2 1.5H9l4 4.5"></path>
+                    </svg>
+                </button>
+
+                <!-- Camera Icon -->
+                <button id="btn-camera" aria-label="Camera" class="fs-trigger p-2.5 rounded-full tap-feedback text-[#111b21] flex items-center justify-center">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                </button>
+
+                <!-- 3-dots Menu Icon (Requests FS, or Exits FS if already active) -->
+                <button id="btn-menu" aria-label="More options" class="p-2.5 -mr-2 rounded-full tap-feedback text-[#111b21] flex items-center justify-center">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="5" r="1.8"></circle>
+                        <circle cx="12" cy="12" r="1.8"></circle>
+                        <circle cx="12" cy="19" r="1.8"></circle>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Content Area -->
+        <main id="chat-scroll-area" class="flex-1 overflow-y-auto no-scrollbar pb-20">
+            
+            <!-- 2. Search Bar ("Ask Meta AI or Search") -->
+            <div class="px-3.5 pt-1 pb-2.5">
+                <div class="flex items-center gap-3 bg-[#f0f2f5] rounded-full px-4 py-2.5 text-[#54656f]">
+                    <div class="meta-ai-ring">
+                        <div class="meta-ai-inner"></div>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Ask Meta AI or Search" 
+                        class="bg-transparent border-none outline-none w-full text-[15px] text-[#111b21] placeholder-[#54656f]"
+                    >
+                </div>
+            </div>
+
+            <!-- 3. Filter Chips -->
+            <div class="flex items-center gap-2 px-3.5 pb-3 overflow-x-auto no-scrollbar">
+                <button class="filter-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-[#d8fdd2] text-[#146c43] shrink-0 transition-colors" data-filter="all">
+                    All
+                </button>
+                <button class="filter-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-[#f0f2f5] text-[#54656f] shrink-0 transition-colors" data-filter="unread">
+                    Unread
+                </button>
+                <button class="filter-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-[#f0f2f5] text-[#54656f] shrink-0 transition-colors" data-filter="favourites">
+                    Favourites
+                </button>
+                <button class="filter-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-[#f0f2f5] text-[#54656f] shrink-0 transition-colors" data-filter="groups">
+                    Groups
+                </button>
+            </div>
+
+            <!-- 4. Realistic Chat List -->
+            <div id="chat-list" class="flex flex-col">
+                <!-- Populated dynamically by JS -->
+            </div>
+
+        </main>
+
+        <!-- Floating Action Button (New Chat) -->
+        <button aria-label="New chat" class="absolute right-4 bottom-20 w-14 h-14 bg-[#1daa61] text-white rounded-2xl shadow-lg flex items-center justify-center active:scale-95 transition-transform z-20">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-3 9h-4v4h-2v-4H7V9h4V5h2v4h4v2z"/>
+            </svg>
+        </button>
+
+        <!-- 5. Bottom Navigation Bar (All items trigger Fullscreen) -->
+        <nav class="flex items-center justify-around bg-white border-t border-gray-100 pt-2 pb-2.5 px-1 shrink-0 z-20">
+            
+            <!-- Chats Tab -->
+            <button class="nav-item fs-trigger flex flex-col items-center justify-center flex-1 gap-1 group" data-tab="chats">
+                <div class="nav-pill relative px-5 py-1 rounded-full bg-[#d8fdd2] text-[#146c43]">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
+                    </svg>
+                    <span class="absolute -top-0.5 right-3 bg-[#1daa61] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full border-2 border-white">4</span>
+                </div>
+                <span class="text-[12px] font-semibold text-[#111b21]">Chats</span>
+            </button>
+
+            <!-- Updates Tab -->
+            <button class="nav-item fs-trigger flex flex-col items-center justify-center flex-1 gap-1 group" data-tab="updates">
+                <div class="nav-pill relative px-5 py-1 rounded-full bg-transparent text-[#54656f]">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" stroke-dasharray="4 3"></circle>
+                        <circle cx="12" cy="12" r="4"></circle>
+                    </svg>
+                    <span class="absolute top-1 right-4 w-2 h-2 bg-[#1daa61] rounded-full"></span>
+                </div>
+                <span class="text-[12px] font-medium text-[#54656f]">Updates</span>
+            </button>
+
+            <!-- Communities Tab -->
+            <button class="nav-item fs-trigger flex flex-col items-center justify-center flex-1 gap-1 group" data-tab="communities">
+                <div class="nav-pill px-5 py-1 rounded-full bg-transparent text-[#54656f]">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+                <span class="text-[12px] font-medium text-[#54656f]">Communities</span>
+            </button>
+
+            <!-- Calls Tab -->
+            <button class="nav-item fs-trigger flex flex-col items-center justify-center flex-1 gap-1 group" data-tab="calls">
+                <div class="nav-pill px-5 py-1 rounded-full bg-transparent text-[#54656f]">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                </div>
+                <span class="text-[12px] font-medium text-[#54656f]">Calls</span>
+            </button>
+
+        </nav>
     </div>
 
-    <div class="chips no-scroll">
-      <button type="button" class="chip active" data-filter="all">All</button>
-      <button type="button" class="chip" data-filter="unread">Unread</button>
-      <button type="button" class="chip" data-filter="favourites">Favourites</button>
-      <button type="button" class="chip" data-filter="groups">Groups</button>
-    </div>
-
-    <div id="chatListContainer" class="chat-list no-scroll"></div>
-
-    <button type="button" class="fab" aria-label="New chat">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-3 9h-4v4h-2v-4H7V9h4V5h2v4h4v2z"/></svg>
-    </button>
-
-    <nav class="bottom-nav">
-      <div class="nav-item active">
-        <div class="nav-pill">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
-          <span class="nav-badge">12</span>
-        </div>
-        <span>Chats</span>
-      </div>
-      <div class="nav-item">
-        <div class="nav-pill">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-dasharray="14 6"/><circle cx="12" cy="12" r="3"/></svg>
-        </div>
-        <span>Updates</span>
-      </div>
-      <div class="nav-item">
-        <div class="nav-pill">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        </div>
-        <span>Communities</span>
-      </div>
-      <div class="nav-item">
-        <div class="nav-pill">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        </div>
-        <span>Calls</span>
-      </div>
-    </nav>
-  </div>
-
-  <!-- ==================== VIEW 2: CHAT SCREEN ==================== -->
-  <div id="chatScreenView" class="view chat-screen hidden">
-    <header class="chat-header">
-      <div class="chat-header-left">
-        <button type="button" id="backBtn" aria-label="Back" style="padding:4px;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        </button>
-        <div id="chatHeaderAvatar" class="avatar avatar-sm"></div>
-        <div class="chat-header-info">
-          <div id="chatHeaderName" class="chat-header-name"></div>
-          <div id="chatHeaderStatus" class="chat-header-status"></div>
-        </div>
-      </div>
-      <div class="chat-header-right">
-        <button type="button" aria-label="Video call">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-        </button>
-        <button type="button" aria-label="Voice call">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        </button>
-        <button type="button" id="chatMenuBtn" aria-label="Menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <div id="messagesContainer" class="messages bg-light no-scroll"></div>
-
-    <div id="typingIndicator" class="typing-row bg-light hidden">
-      <div class="typing-bubble">
-        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-      </div>
-    </div>
-
-    <footer id="chatFooter" class="footer bg-light">
-      <div id="inputPill" class="input-pill">
-        <button type="button" id="emojiBtn" aria-label="Emoji" style="color:#54656f;display:flex;">
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9" stroke-width="2.5"/><line x1="15" y1="9" x2="15.01" y2="9" stroke-width="2.5"/></svg>
-        </button>
-        <input id="messageInput" type="text" placeholder="Message" autocomplete="off" />
-        <button type="button" id="attachBtn" aria-label="Attach" style="color:#54656f;display:flex;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-        </button>
-        <button type="button" id="inputCameraBtn" aria-label="Camera" style="color:#54656f;display:flex;">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        </button>
-      </div>
-
-      <div id="recordingBar" class="input-pill hidden" style="justify-content:space-between;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span class="rec-dot"></span>
-          <span id="recordingTimer" style="font-size:15px;font-weight:600;">0:00</span>
-          <span style="font-size:12px;color:#667781;">Recording...</span>
-        </div>
-        <button type="button" id="cancelRecordBtn" style="color:#ef4444;font-weight:600;font-size:13px;">🗑 Cancel</button>
-      </div>
-
-      <button type="button" id="sendBtn" class="send-btn" aria-label="Mic or Send">
-        <svg id="micIcon" width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
-        <svg id="sendIcon" class="hidden" width="21" height="21" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-      </button>
-
-      <input id="galleryInput" type="file" accept="image/*" class="hidden" />
-      <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
-      <input id="docInput" type="file" class="hidden" />
-      <input id="audioInput" type="file" accept="audio/*" class="hidden" />
-    </footer>
-
-    <div id="emojiPicker" class="emoji-drawer hidden no-scroll">
-      <div id="emojiGrid" class="emoji-grid"></div>
-    </div>
-
-    <div id="attachOverlay" class="attach-overlay hidden">
-      <div class="attach-sheet">
-        <button type="button" class="attach-item" id="optGallery"><span class="attach-circle" style="background:#9333ea;">🖼️</span>Gallery</button>
-        <button type="button" class="attach-item" id="optCamera"><span class="attach-circle" style="background:#db2777;">📷</span>Camera</button>
-        <button type="button" class="attach-item" id="optDoc"><span class="attach-circle" style="background:#4f46e5;">📄</span>Document</button>
-        <button type="button" class="attach-item" id="optAudio"><span class="attach-circle" style="background:#f97316;">🎧</span>Audio</button>
-        <button type="button" class="attach-item" id="optLocation"><span class="attach-circle" style="background:#059669;">📍</span>Location</button>
-        <button type="button" class="attach-item" id="optContact"><span class="attach-circle" style="background:#0284c7;">👤</span>Contact</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== SECRET SETUP MODAL ==================== -->
-  <div id="secretModal" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 style="font-size:17px;">Secret Setup (Pragya)</h3>
-        <button type="button" id="closeModalBtn" style="font-size:22px;color:#667781;">&times;</button>
-      </div>
-      <div class="modal-field" style="display:flex;justify-content:space-between;align-items:center;background:#f0f2f5;padding:10px 12px;border-radius:10px;">
-        <span style="font-size:14px;font-weight:600;">Live Gemini AI Mode</span>
-        <input id="aiModeToggle" type="checkbox" checked style="width:18px;height:18px;" />
-      </div>
-      <div class="modal-field">
-        <label>Force Secret Number / Word</label>
-        <div style="display:flex;gap:8px;">
-          <input id="forceNumberInput" type="text" class="modal-input" placeholder="e.g. 7 or 42" />
-          <button type="button" id="applyForceBtn" class="modal-btn" style="background:#12557d;color:#fff;padding:0 14px;">Set</button>
-        </div>
-      </div>
-      <div class="modal-field">
-        <label>Prediction Reveal Message</label>
-        <textarea id="predictionInput" rows="2" class="modal-input"></textarea>
-      </div>
-      <div style="display:flex;gap:8px;margin-top:14px;">
-        <button type="button" id="manualRevealBtn" class="modal-btn" style="flex:1;background:#0288d1;color:#fff;">Reveal Now</button>
-        <button type="button" id="resetChatBtn" class="modal-btn" style="flex:1;background:#fee2e2;color:#dc2626;">Reset Chat</button>
-        <button type="button" id="saveModalBtn" class="modal-btn" style="flex:1;background:#1daa61;color:#fff;">Save</button>
-      </div>
-    </div>
-  </div>
-
-</div>
-
-<script>
-(function() {
-  const BLUE_TICKS = '<svg width="16" height="11" viewBox="0 0 18 12" fill="none" stroke="#53bdeb" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 6 4.5 9.5 11.5 2.5"/><polyline points="6.5 6 10 9.5 17 2.5"/></svg>';
-  const GREY_DOUBLE = '<svg width="16" height="11" viewBox="0 0 18 12" fill="none" stroke="#8696a0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 6 4.5 9.5 11.5 2.5"/><polyline points="6.5 6 10 9.5 17 2.5"/></svg>';
-  const GREY_SINGLE = '<svg width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="#8696a0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5 6.5 5 10 12 2.5"/></svg>';
-
-  const CONTACTS = [
-    { id: 1, name: "My Lifeline", time: "10:11 PM", preview: "My Lifeline reacted 😂 to a reel", unread: 0, fav: true, isMagic: true, bg: "#ec4899", initials: "❤️", history: [
-      { from: "out", type: "reel", title: "Aditi Dash on Instagram:", subtitle: "\"When a Marwadi baddie turn...", dur: "1:01", time: "9:40 PM", reaction: "😂" },
-      { from: "in", type: "videocall", label: "Video call", dur: "6 min", time: "10:11 PM" }
-    ]},
-    { id: 2, name: "Maa", time: "12:09 PM", preview: "↗ Video call", unread: 0, fav: true, bg: "#a21caf", initials: "M", history: [
-      { from: "in", text: "Khaila ki?", time: "11:55 AM" },
-      { from: "out", text: "Haan maa, office re achhi", time: "12:09 PM" }
-    ]},
-    { id: 3, name: "Its Family Time", time: "11:46 AM", preview: "Maa: Hmm thik achhi", unread: 3, group: true, bg: "#0d9488", initials: "FT", history: [
-      { from: "in", text: "Maa: Hmm thik achhi", time: "11:46 AM" }
-    ]},
-    { id: 4, name: "Papa", time: "11:30 AM", preview: "Subah call kariba", unread: 0, fav: true, ticks: true, bg: "#0f766e", initials: "P", history: [
-      { from: "out", text: "Thik achhi papa, subah call karibi.", time: "11:30 AM" }
-    ]},
-    { id: 5, name: "HDFC Bank Ltd", time: "11:10 AM", preview: "Insta Loan eligibility details ready", unread: 2, bg: "#004c8f", initials: "HD", history: [
-      { from: "in", text: "Your HDFC Bank account XX4921 statement is ready.", time: "11:10 AM" }
-    ]},
-    { id: 6, name: "S&T Tender Group", time: "9:20 AM", preview: "Amit: Revised BOQ uploaded", unread: 4, group: true, bg: "#2563eb", initials: "ST", history: [
-      { from: "in", text: "Amit: Revised BOQ uploaded on portal.", time: "9:20 AM" }
-    ]},
-    { id: 7, name: "Rail Friends", time: "8:15 AM", preview: "Suresh: Chai pe milte hain 5 baje", unread: 2, group: true, bg: "#ea580c", initials: "RF", history: [
-      { from: "in", text: "Suresh: Chai pe milte hain 5 baje", time: "8:15 AM" }
-    ]},
-    { id: 8, name: "Jio", time: "Yesterday", preview: "Your plan of ₹299 is active", unread: 0, bg: "#1d4ed8", initials: "Jio", history: [
-      { from: "in", text: "Your Jio 5G plan of ₹299 is active.", time: "Yesterday" }
-    ]},
-    { id: 9, name: "Amazon", time: "Yesterday", preview: "Delivered: Package left at door", unread: 0, bg: "#1e293b", initials: "a", history: [
-      { from: "in", text: "Your Amazon order has been delivered.", time: "Yesterday" }
-    ]},
-    { id: 10, name: "IRCTC", time: "Yesterday", preview: "PNR 6412890123 Chart Prepared", unread: 0, bg: "#0369a1", initials: "IR", history: [
-      { from: "in", text: "PNR 6412890123: Chart prepared. Coach B3, Berth 21.", time: "Yesterday" }
-    ]},
-    { id: 11, name: "Swiggy", time: "Yesterday", preview: "Flat ₹120 OFF on your next order!", unread: 1, bg: "#f97316", initials: "S", history: [
-      { from: "in", text: "Use code SWIGGY120 on your next order.", time: "Yesterday" }
-    ]},
-    { id: 12, name: "Zomato", time: "Yesterday", preview: "Order delivered. Enjoy!", unread: 0, bg: "#e11d48", initials: "Z", history: [
-      { from: "in", text: "Your order has been delivered.", time: "Yesterday" }
-    ]},
-    { id: 13, name: "PhonePe", time: "Yesterday", preview: "Cashback credited to wallet", unread: 0, bg: "#6d28d9", initials: "पे", history: [
-      { from: "in", text: "₹15 cashback credited to your PhonePe wallet.", time: "Yesterday" }
-    ]},
-    { id: 14, name: "CRED", time: "Yesterday", preview: "New smart statement ready", unread: 0, bg: "#111827", initials: "CR", history: [
-      { from: "in", text: "Your monthly smart statement is ready.", time: "Yesterday" }
-    ]},
-    { id: 15, name: "Bigbasket", time: "Yesterday", preview: "₹100/- added to bbwallet", unread: 0, bg: "#65a30d", initials: "bb", history: [
-      { from: "in", text: "₹100/- added to your bbwallet.", time: "Yesterday" }
-    ]},
-    { id: 16, name: "ISKCON Bhiwandi", time: "Yesterday", preview: "Hare Krishna! Schedule attached", unread: 0, bg: "#be123c", initials: "IK", history: [
-      { from: "in", text: "Hare Krishna! Morning aarti at 4:30 AM.", time: "Yesterday" }
-    ]},
-    { id: 17, name: "Bajaj Markets", time: "Yesterday", preview: "Update on your pre-approved offer", unread: 0, bg: "#0284c7", initials: "BM", history: [
-      { from: "in", text: "Update regarding your offer.", time: "Yesterday" }
-    ]},
-    { id: 18, name: "Shiprocket", time: "Yesterday", preview: "Your order is out for delivery", unread: 0, bg: "#7e22ce", initials: "SR", history: [
-      { from: "in", text: "Your order is out for delivery today.", time: "Yesterday" }
-    ]},
-    { id: 19, name: "Sanket More", time: "Yesterday", preview: "Okay brother, milte hain", unread: 0, ticks: true, bg: "#44403c", initials: "SM", history: [
-      { from: "out", text: "Okay brother, milte hain", time: "Yesterday" }
-    ]},
-    { id: 20, name: "Nitesh", time: "Tuesday", preview: "Sir I am coming on Monday", unread: 0, bg: "#15803d", initials: "N", history: [
-      { from: "in", text: "Sir I am coming on Monday for Billing", time: "Tuesday" }
-    ]}
-  ];
-
-  const EMOJIS = ["😊","😂","😉","😠","🙄","❤️","👍","🙏","😍","😭","🤔","😅","😜","🤗","😴","☕","🔥","🎉","😁","🤣","🥺","😎","👌","🙌"];
-
-  let activeContact = null;
-  let activeFilter = "all";
-  let savedPrediction = "Tume 7 bhabicha na? Thik dharili mu! 😉";
-  let aiModeEnabled = true;
-  let magicHistory = [];
-  let isRecording = false;
-  let recSeconds = 0;
-  let recTimer = null;
-
-  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-  function nowTime() {
-    const d = new Date();
-    let h = d.getHours();
-    const m = String(d.getMinutes()).padStart(2, "0");
-    const ap = h >= 12 ? "PM" : "AM";
-    h = h % 12 || 12;
-    return h + ":" + m + " " + ap;
-  }
-  function fmtSec(s) {
-    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  }
-  function esc(str) {
-    return String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  }
-
-  function renderList(q = "") {
-    const box = document.getElementById("chatListContainer");
-    const query = q.toLowerCase();
-    const items = CONTACTS.filter(c => {
-      const match = c.name.toLowerCase().includes(query) || c.preview.toLowerCase().includes(query);
-      if (!match) return false;
-      if (activeFilter === "unread") return c.unread > 0;
-      if (activeFilter === "favourites") return !!c.fav;
-      if (activeFilter === "groups") return !!c.group;
-      return true;
-    });
-    box.innerHTML = items.map(c => `
-      <div class="chat-row" data-id="${c.id}">
-        <div class="avatar" style="background:${c.bg};">${c.initials}</div>
-        <div class="chat-meta">
-          <div class="chat-top">
-            <span class="chat-name">${esc(c.name)}</span>
-            <span class="chat-time ${c.unread > 0 ? "unread" : ""}">${esc(c.time)}</span>
-          </div>
-          <div class="chat-bottom">
-            <span class="chat-preview">${c.ticks ? BLUE_TICKS : ""}${esc(c.preview)}</span>
-            ${c.unread > 0 ? `<span class="badge">${c.unread}</span>` : ""}
-          </div>
-        </div>
-      </div>
-    `).join("");
-    box.querySelectorAll(".chat-row").forEach(row => {
-      row.addEventListener("click", () => openChat(Number(row.dataset.id)));
-    });
-  }
-
-  function openChat(id) {
-    activeContact = CONTACTS.find(c => c.id === id);
-    if (!activeContact) return;
-    const av = document.getElementById("chatHeaderAvatar");
-    av.style.background = activeContact.bg;
-    av.textContent = activeContact.initials;
-    document.getElementById("chatHeaderName").textContent = activeContact.name;
-    const st = document.getElementById("chatHeaderStatus");
-    st.textContent = activeContact.isMagic ? "online" : "last seen today";
-    st.className = "chat-header-status" + (activeContact.isMagic ? " online" : "");
-
-    const msgBox = document.getElementById("messagesContainer");
-    const typ = document.getElementById("typingIndicator");
-    const ft = document.getElementById("chatFooter");
-    const sb = document.getElementById("sendBtn");
-    if (activeContact.isMagic) {
-      msgBox.className = "messages bg-blue no-scroll";
-      typ.className = "typing-row bg-blue hidden";
-      ft.className = "footer bg-blue";
-      sb.style.background = "#12557d";
-    } else {
-      msgBox.className = "messages bg-light no-scroll";
-      typ.className = "typing-row bg-light hidden";
-      ft.className = "footer bg-light";
-      sb.style.background = "#1daa61";
-    }
-
-    renderMessages();
-    updateInputUI();
-    document.getElementById("chatListView").classList.add("hidden");
-    document.getElementById("chatScreenView").classList.remove("hidden");
-  }
-
-  function renderMessages() {
-    const box = document.getElementById("messagesContainer");
-    box.innerHTML = `<div class="encrypt-note">🔒 Messages and calls are end-to-end encrypted. No one outside of this chat can read them.</div>`;
-    activeContact.history.forEach(m => {
-      if (m.type === "reel") addReelCard(m);
-      else if (m.type === "videocall") addVideoCallCard(m);
-      else if (m.type === "image") addImageBubble(m);
-      else if (m.type === "doc") addDocBubble(m);
-      else if (m.type === "voice") addVoiceBubble(m);
-      else addTextBubble(m.from, m.text, m.time, m.tickState || "read");
-    });
-    box.scrollTop = box.scrollHeight;
-  }
-
-  function addReelCard(m) {
-    const box = document.getElementById("messagesContainer");
-    const el = document.createElement("div");
-    el.className = "reel-wrap";
-    el.innerHTML = `
-      <div class="reel-card">
-        <div class="reel-thumb">
-          <div class="reel-play"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></div>
-          <span class="reel-dur">▶ ${esc(m.dur)}</span>
-        </div>
-        <div class="reel-body">
-          <div style="font-weight:600;">${esc(m.title)}</div>
-          <div style="opacity:0.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.subtitle)}</div>
-          <div class="bubble-time" style="color:rgba(255,255,255,0.75);">${esc(m.time)} ${BLUE_TICKS}</div>
-        </div>
-      </div>
-      <div class="reel-react">${esc(m.reaction)}</div>
-    `;
-    box.appendChild(el);
-  }
-
-  function addVideoCallCard(m) {
-    const box = document.getElementById("messagesContainer");
-    const el = document.createElement("div");
-    el.className = "vcall-card";
-    el.innerHTML = `
-      <div class="vcall-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#111b21"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg></div>
-      <div style="flex:1;">
-        <div style="font-weight:600;font-size:14.5px;">${esc(m.label)}</div>
-        <div style="display:flex;justify-content:space-between;font-size:12px;color:#667781;margin-top:2px;">
-          <span>${esc(m.dur)}</span><span>${esc(m.time)}</span>
-        </div>
-      </div>
-    `;
-    box.appendChild(el);
-  }
-
-  function tickSVG(state) {
-    if (state === "sent") return GREY_SINGLE;
-    if (state === "delivered") return GREY_DOUBLE;
-    return BLUE_TICKS;
-  }
-
-  function addTextBubble(from, text, time, tickState) {
-    const box = document.getElementById("messagesContainer");
-    const el = document.createElement("div");
-    const blueOut = activeContact && activeContact.isMagic && from === "out";
-    el.className = "bubble " + (from === "out" ? (blueOut ? "bubble-out-blue" : "bubble-out") : "bubble-in");
-    const tickSpan = from === "out" ? `<span class="tick-slot">${tickSVG(tickState)}</span>` : "";
-    el.innerHTML = `<div>${esc(text)}</div><div class="bubble-time">${esc(time)} ${tickSpan}</div>`;
-    box.appendChild(el);
-    box.scrollTop = box.scrollHeight;
-    return from === "out" ? el.querySelector(".tick-slot") : null;
-  }
-
-  function addImageBubble(m) {
-    const box = document.getElementById("messagesContainer");
-    const el = document.createElement("div");
-    el.className = "bubble " + (activeContact && activeContact.isMagic ? "bubble-out-blue" : "bubble-out");
-    el.style.padding = "4px";
-    el.innerHTML = `<img src="${m.src}" style="width:210px;max-height:240px;object-fit:cover;border-radius:8px;display:block;" /><div class="bubble-time" style="padding:2px 4px;">${esc(m.time)} <span class="tick-slot">${tickSVG(m.tickState)}</span></div>`;
-    box.appendChild(el);
-    box.scrollTop = box.scrollHeight;
-    return el.querySelector(".tick-slot");
-  }
-
-  function addDocBubble(m) {
-    const box = document.getElementById("messagesContainer");
-    const el = document.createElement("div");
-    el.className = "bubble " + (activeContact && activeContact.isMagic ? "bubble-out-blue" : "bubble-out");
-    el.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:20px;">📄</span><span style="font-weight:600;font-size:13.5px;">${esc(m.name)}</span></div><div class="bubble-time">${esc(m.time)} <span class="tick-slot">${tickSVG(m.tickState)}</span></div>`;
-    box.appendChild(el);
-    box.scrollTop = box.scrollHeight;
-    return el.querySelector(".tick-slot");
-  }
-
-  function addVoiceBubble(m) {
-    const box = document.getElementById("messagesContainer");
-    const el = document.createElement("div");
-    el.className = "bubble " + (activeContact && activeContact.isMagic ? "bubble-out-blue" : "bubble-out");
-    const heights = [6,12,18,10,16,20,12,18,9,15,11,17,8,14,10,7];
-    el.innerHTML = `
-      <div class="vn-row">
-        <button type="button" class="vn-play" style="font-size:18px;padding:2px 4px;">▶</button>
-        <div class="vn-bars">${heights.map(h => `<span class="vn-bar" style="height:${h}px"></span>`).join("")}</div>
-        <span style="font-size:11px;opacity:0.85;">${esc(m.dur || "0:03")}</span>
-      </div>
-      <div class="bubble-time">${esc(m.time)} <span class="tick-slot">${tickSVG(m.tickState)}</span></div>
-    `;
-    box.appendChild(el);
-    box.scrollTop = box.scrollHeight;
-    const playBtn = el.querySelector(".vn-play");
-    const bars = el.querySelectorAll(".vn-bar");
-    playBtn.addEventListener("click", () => {
-      let i = 0;
-      playBtn.textContent = "❚❚";
-      const iv = setInterval(() => {
-        if (i >= bars.length) {
-          clearInterval(iv);
-          playBtn.textContent = "▶";
-          bars.forEach(b => b.classList.remove("lit"));
-          return;
-        }
-        bars[i++].classList.add("lit");
-      }, 150);
-    });
-    return el.querySelector(".tick-slot");
-  }
-
-  async function animateTicks(tickEl, msgObj) {
-    await sleep(650);
-    if (tickEl) tickEl.innerHTML = GREY_DOUBLE;
-    msgObj.tickState = "delivered";
-    await sleep(1600);
-    if (tickEl) tickEl.innerHTML = BLUE_TICKS;
-    msgObj.tickState = "read";
-  }
-
-  function updateInputUI() {
-    const hasText = document.getElementById("messageInput").value.trim().length > 0;
-    document.getElementById("micIcon").classList.toggle("hidden", hasText || isRecording);
-    document.getElementById("sendIcon").classList.toggle("hidden", !hasText && !isRecording);
-  }
-
-  function setTyping(on) {
-    document.getElementById("typingIndicator").classList.toggle("hidden", !on);
-    const st = document.getElementById("chatHeaderStatus");
-    if (activeContact && activeContact.isMagic) {
-      st.textContent = on ? "typing..." : "online";
-    }
-    const box = document.getElementById("messagesContainer");
-    if (on) box.scrollTop = box.scrollHeight;
-  }
-
-  function isHindi(t) {
-    return /\b(kya|kar|rahi|raha|hoon|hai|kaise|nahi|bolo|batao|theek|acha|khana|office|ghar|mera|tum|yaar|kab|kahan|kidhar)\b/i.test(t);
-  }
-  function isOdiaScript(t) {
-    return /[\u0B00-\u0B7F]/.test(t);
-  }
-  function offlineReply(text) {
-    const l = text.toLowerCase();
-    if (isOdiaScript(text)) {
-      if (/(କଣ|ବ୍ୟସ୍ତ)/.test(text)) return "କିଛି ନୁହେଁ, ଘର କାମ ସାରିଲି। ତୁମେ ଅଫିସରେ ଅଛ କି? 😊";
-      if (/(ଖାଇଲ|ଲଞ୍ଚ|ଡିନର)/.test(text)) return "ହଁ ଖାଇଲି, ତୁମେ ଖାଇଲଣି ନା ବ୍ୟସ୍ତ ଅଛ? 😠";
-      return "ହଉ ଠିକ ଅଛି, ଆଉ କୁହ କଣ ଖବର?";
-    }
-    if (isHindi(text) && !/\b(kana|karucha|khaila|kouthi|tume|mu|kemiti|hau)\b/i.test(text)) {
-      if (/(hi|hello|hey)/.test(l)) return "Haan bolo, kya kaam tha? 😊";
-      if (/(kya kar|busy|free)/.test(l)) return "Bas ghar ka kaam nipat rahi hoon, tum batao office kaisa chal raha?";
-      if (/(khana|lunch|dinner)/.test(l)) return "Haan kha liya, tumne time se khaya ya abhi tak busy ho? 😠";
-      if (/(magic|trick|game)/.test(l)) return "Acha phir se koi naya trick try kar rahe ho kya? 😂";
-      return "Achha theek hai, aur batao aaj ka kya plan hai?";
-    }
-    if (/(hi|hello|hey)/.test(l)) return "Haan kuha, kana kaama thila? 😊";
-    if (/(kana kar|karucha|busy|free)/.test(l)) return "Mu ebe busy achi tike, ghara kaama saruchi. Tume office re achha ki?";
-    if (/(khaila|khana|lunch|dinner)/.test(l)) return "Haan khaili, tume khailani na busy achha? 😠";
-    if (/(magic|trick|game)/.test(l)) return "Achha puni kichi nua trick karucha ki? 😂";
-    if (/(kemiti|bhala)/.test(l)) return "Mu bhala achhi, tume kemiti achha? 😉";
-    return "Hau thik achi, aau kuha kana khabara?";
-  }
-
-  async function fetchAI(text, isReveal) {
-    const apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=";
-    const sys = isReveal
-      ? `You are Pragya ('My Lifeline'), the user's wife on WhatsApp. Normal, casual everyday husband-wife tone (NOT overly romantic). Default to Roman Odia. Mirror Odia script or Hindi/Hinglish if user uses it. Occasionally use a casual emoji (😊, 😂, 😉, 😠, 🙄). Reveal ONLY this prediction in 1 short sentence: "${savedPrediction}".`
-      : `You are Pragya ('My Lifeline'), the user's wife on WhatsApp. Normal, casual everyday husband-wife tone (NOT overly romantic or cheesy). Default to Roman Odia ("Kana karucha?", "Hau thik achi", "Mu ebe busy achi tike"). If user uses Odia script, reply in Odia script. If Hindi/Hinglish, reply in Hindi/Hinglish. Occasionally add a natural emoji (😊, 😂, 😉, 😠, 🙄). Keep it to 1 short sentence. Do NOT guess any number yet.`;
-    try {
-      const res = await fetch(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [...magicHistory.slice(-6), { role: "user", parts: [{ text }] }],
-          systemInstruction: { parts: [{ text: sys }] },
-          generationConfig: { maxOutputTokens: 50, temperature: 0.75 }
-        })
-      });
-      if (!res.ok) throw new Error("fail");
-      const data = await res.json();
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || (isReveal ? savedPrediction : offlineReply(text));
-    } catch (e) {
-      return isReveal ? savedPrediction : offlineReply(text);
-    }
-  }
-
-  async function triggerReveal(userText) {
-    setTyping(true);
-    await sleep(2000);
-    setTyping(false);
-    const t1 = nowTime();
-    const think = isOdiaScript(userText)
-      ? "ରୁହ, ଟିକେ ଭାବିବାକୁ ଦିଅ..."
-      : (isHindi(userText) ? "Ruko, ek minute sochne do..." : "Ruha, tike bhabibaku dia...");
-    activeContact.history.push({ from: "in", text: think, time: t1 });
-    addTextBubble("in", think, t1);
-
-    await sleep(1200);
-    setTyping(true);
-    const reveal = aiModeEnabled ? await fetchAI(userText, true) : savedPrediction;
-    await sleep(2400);
-    setTyping(false);
-    const t2 = nowTime();
-    activeContact.history.push({ from: "in", text: reveal, time: t2 });
-    addTextBubble("in", reveal, t2);
-  }
-
-  async function sendMessage() {
-    const inp = document.getElementById("messageInput");
-    const text = inp.value.trim();
-    if (!text || !activeContact) return;
-    inp.value = "";
-    updateInputUI();
-
-    const t = nowTime();
-    const msg = { from: "out", text, time: t, tickState: "sent" };
-    activeContact.history.push(msg);
-    const tickEl = addTextBubble("out", text, t, "sent");
-
-    if (!activeContact.isMagic) {
-      animateTicks(tickEl, msg);
-      return;
-    }
-
-    const numMatch = text.match(/(\d+)\s*$/);
-    if (numMatch) {
-      savedPrediction = isHindi(text)
-        ? `Tumne ${numMatch[1]} socha hai na? Sahi pakda maine! 😉`
-        : `Tume ${numMatch[1]} bhabicha na? Thik dharili mu! 😉`;
-    }
-    const isReveal = /(guess|batao|bata|kaha|number|guess kara|କହ|ନମ୍ବର|ଗେସ|बताओ|नंबर)/i.test(text);
-
-    await animateTicks(tickEl, msg);
-    if (isReveal) {
-      await triggerReveal(text);
-    } else {
-      setTyping(true);
-      const reply = aiModeEnabled ? await fetchAI(text, false) : offlineReply(text);
-      await sleep(1800);
-      setTyping(false);
-      const rt = nowTime();
-      activeContact.history.push({ from: "in", text: reply, time: rt });
-      magicHistory.push({ role: "user", parts: [{ text }] }, { role: "model", parts: [{ text: reply }] });
-      addTextBubble("in", reply, rt);
-    }
-  }
-
-  function startRec() {
-    if (isRecording) return;
-    isRecording = true;
-    recSeconds = 0;
-    document.getElementById("inputPill").classList.add("hidden");
-    document.getElementById("recordingBar").classList.remove("hidden");
-    document.getElementById("recordingTimer").textContent = "0:00";
-    updateInputUI();
-    recTimer = setInterval(() => {
-      recSeconds++;
-      document.getElementById("recordingTimer").textContent = fmtSec(recSeconds);
-    }, 1000);
-  }
-  function stopRec(send) {
-    if (!isRecording) return;
-    isRecording = false;
-    clearInterval(recTimer);
-    document.getElementById("recordingBar").classList.add("hidden");
-    document.getElementById("inputPill").classList.remove("hidden");
-    if (send && activeContact) {
-      const msg = { from: "out", type: "voice", dur: fmtSec(Math.max(1, recSeconds)), time: nowTime(), tickState: "sent" };
-      activeContact.history.push(msg);
-      const tickEl = addVoiceBubble(msg);
-      animateTicks(tickEl, msg);
-    }
-    updateInputUI();
-  }
-
-  function openModal() {
-    document.getElementById("predictionInput").value = savedPrediction;
-    document.getElementById("aiModeToggle").checked = aiModeEnabled;
-    document.getElementById("secretModal").classList.remove("hidden");
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    try {
-      renderList();
-
-      document.querySelectorAll(".chip").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeFilter = btn.dataset.filter;
-          document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          renderList(document.getElementById("searchInput").value);
-        });
-      });
-
-      document.getElementById("searchInput").addEventListener("input", e => renderList(e.target.value));
-      document.getElementById("backBtn").addEventListener("click", () => {
-        stopRec(false);
-        document.getElementById("emojiPicker").classList.add("hidden");
-        document.getElementById("attachOverlay").classList.add("hidden");
-        document.getElementById("chatScreenView").classList.add("hidden");
-        document.getElementById("chatListView").classList.remove("hidden");
-      });
-
-      const grid = document.getElementById("emojiGrid");
-      grid.innerHTML = EMOJIS.map(e => `<button type="button">${e}</button>`).join("");
-      grid.querySelectorAll("button").forEach(b => {
-        b.addEventListener("click", () => {
-          const inp = document.getElementById("messageInput");
-          inp.value += b.textContent;
-          updateInputUI();
-          inp.focus();
-        });
-      });
-
-      document.getElementById("emojiBtn").addEventListener("click", () => {
-        document.getElementById("attachOverlay").classList.add("hidden");
-        document.getElementById("emojiPicker").classList.toggle("hidden");
-      });
-      document.getElementById("attachBtn").addEventListener("click", () => {
-        document.getElementById("emojiPicker").classList.add("hidden");
-        document.getElementById("attachOverlay").classList.toggle("hidden");
-      });
-      document.getElementById("attachOverlay").addEventListener("click", e => {
-        if (e.target.id === "attachOverlay") e.target.classList.add("hidden");
-      });
-
-      document.getElementById("inputCameraBtn").addEventListener("click", () => document.getElementById("cameraInput").click());
-      document.getElementById("optGallery").addEventListener("click", () => { document.getElementById("attachOverlay").classList.add("hidden"); document.getElementById("galleryInput").click(); });
-      document.getElementById("optCamera").addEventListener("click", () => { document.getElementById("attachOverlay").classList.add("hidden"); document.getElementById("cameraInput").click(); });
-      document.getElementById("optDoc").addEventListener("click", () => { document.getElementById("attachOverlay").classList.add("hidden"); document.getElementById("docInput").click(); });
-      document.getElementById("optAudio").addEventListener("click", () => { document.getElementById("attachOverlay").classList.add("hidden"); document.getElementById("audioInput").click(); });
-      document.getElementById("optLocation").addEventListener("click", () => {
-        document.getElementById("attachOverlay").classList.add("hidden");
-        if (!activeContact) return;
-        const msg = { from: "out", text: "📍 Shared Location: Current Location", time: nowTime(), tickState: "sent" };
-        activeContact.history.push(msg);
-        animateTicks(addTextBubble("out", msg.text, msg.time, "sent"), msg);
-      });
-      document.getElementById("optContact").addEventListener("click", () => {
-        document.getElementById("attachOverlay").classList.add("hidden");
-        if (!activeContact) return;
-        const msg = { from: "out", text: "👤 Contact: Papa (+91 98765 43210)", time: nowTime(), tickState: "sent" };
-        activeContact.history.push(msg);
-        animateTicks(addTextBubble("out", msg.text, msg.time, "sent"), msg);
-      });
-
-      const onImg = e => {
-        const f = e.target.files && e.target.files[0];
-        if (!f || !activeContact) return;
-        const r = new FileReader();
-        r.onload = () => {
-          const msg = { from: "out", type: "image", src: r.result, time: nowTime(), tickState: "sent" };
-          activeContact.history.push(msg);
-          animateTicks(addImageBubble(msg), msg);
-        };
-        r.readAsDataURL(f);
-        e.target.value = "";
-      };
-      document.getElementById("galleryInput").addEventListener("change", onImg);
-      document.getElementById("cameraInput").addEventListener("change", onImg);
-      document.getElementById("docInput").addEventListener("change", e => {
-        const f = e.target.files && e.target.files[0];
-        if (!f || !activeContact) return;
-        const msg = { from: "out", type: "doc", name: f.name, time: nowTime(), tickState: "sent" };
-        activeContact.history.push(msg);
-        animateTicks(addDocBubble(msg), msg);
-        e.target.value = "";
-      });
-      document.getElementById("audioInput").addEventListener("change", e => {
-        const f = e.target.files && e.target.files[0];
-        if (!f || !activeContact) return;
-        const msg = { from: "out", type: "voice", dur: "Audio", time: nowTime(), tickState: "sent" };
-        activeContact.history.push(msg);
-        animateTicks(addVoiceBubble(msg), msg);
-        e.target.value = "";
-      });
-
-      document.getElementById("messageInput").addEventListener("input", updateInputUI);
-      document.getElementById("messageInput").addEventListener("keydown", e => {
-        if (e.key === "Enter") {
-          document.getElementById("emojiPicker").classList.add("hidden");
-          sendMessage();
-        }
-      });
-      document.getElementById("cancelRecordBtn").addEventListener("click", () => stopRec(false));
-      document.getElementById("sendBtn").addEventListener("click", () => {
-        if (isRecording) stopRec(true);
-        else if (document.getElementById("messageInput").value.trim().length > 0) {
-          document.getElementById("emojiPicker").classList.add("hidden");
-          sendMessage();
-        } else startRec();
-      });
-
-      // Secret Setup Modal Triggers
-      let pressTimer;
-      const logo = document.getElementById("waLogo");
-      logo.addEventListener("touchstart", () => { pressTimer = setTimeout(openModal, 600); });
-      logo.addEventListener("touchend", () => clearTimeout(pressTimer));
-      logo.addEventListener("mousedown", () => { pressTimer = setTimeout(openModal, 600); });
-      logo.addEventListener("mouseup", () => clearTimeout(pressTimer));
-      document.getElementById("chatMenuBtn").addEventListener("click", () => {
-        if (activeContact && activeContact.isMagic) openModal();
-      });
-      document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("secretModal").classList.add("hidden"));
-      document.getElementById("applyForceBtn").addEventListener("click", () => {
-        const n = document.getElementById("forceNumberInput").value.trim();
-        if (n) document.getElementById("predictionInput").value = `Tume ${n} bhabicha na? Thik dharili mu! 😉`;
-      });
-      document.getElementById("saveModalBtn").addEventListener("click", () => {
-        savedPrediction = document.getElementById("predictionInput").value.trim() || savedPrediction;
-        aiModeEnabled = document.getElementById("aiModeToggle").checked;
-        document.getElementById("secretModal").classList.add("hidden");
-      });
-      document.getElementById("manualRevealBtn").addEventListener("click", () => {
-        document.getElementById("secretModal").classList.add("hidden");
-        if (activeContact && activeContact.isMagic) triggerReveal("");
-      });
-      document.getElementById("resetChatBtn").addEventListener("click", () => {
-        const ml = CONTACTS.find(c => c.isMagic);
-        ml.history = [
-          { from: "out", type: "reel", title: "Aditi Dash on Instagram:", subtitle: "\"When a Marwadi baddie turn...", dur: "1:01", time: "9:40 PM", reaction: "😂" },
-          { from: "in", type: "videocall", label: "Video call", dur: "6 min", time: "10:11 PM" }
+    <script>
+        /**
+         * Realistic Mock Chat Data (Indian context)
+         */
+        const chatsData = [
+            {
+                id: 1,
+                name: "Rahul Sharma",
+                initials: "RS",
+                color: "#008069",
+                time: "4:32 PM",
+                message: "Bhai, aaj shaam ko mil rahe hain kya?",
+                unread: 2,
+                isGroup: false,
+                isFav: true,
+                status: "none"
+            },
+            {
+                id: 2,
+                name: "Family Group 🏡",
+                initials: "FG",
+                color: "#6a1b9a",
+                time: "4:10 PM",
+                message: "Papa: Good evening everyone!",
+                unread: 5,
+                isGroup: true,
+                isFav: true,
+                status: "none"
+            },
+            {
+                id: 3,
+                name: "Priya Patil",
+                initials: "PP",
+                color: "#d81b60",
+                time: "3:45 PM",
+                message: "Maine photos bhej di hain, check kar lena.",
+                unread: 0,
+                isGroup: false,
+                isFav: true,
+                status: "read"
+            },
+            {
+                id: 4,
+                name: "Office Team 💼",
+                initials: "OT",
+                color: "#1565c0",
+                time: "2:20 PM",
+                message: "Amit: Meeting 5 baje reschedule ho gayi hai.",
+                unread: 12,
+                isGroup: true,
+                isFav: false,
+                status: "none"
+            },
+            {
+                id: 5,
+                name: "Vikram Deshmukh",
+                initials: "VD",
+                color: "#ef6c00",
+                time: "1:05 PM",
+                message: "Thanks yaar! Kaam ho gaya.",
+                unread: 0,
+                isGroup: false,
+                isFav: false,
+                status: "read"
+            },
+            {
+                id: 6,
+                name: "Sneha Kulkarni",
+                initials: "SK",
+                color: "#00838f",
+                time: "11:40 AM",
+                message: "Okay, main call karti hoon thodi der mein.",
+                unread: 1,
+                isGroup: false,
+                isFav: false,
+                status: "none"
+            },
+            {
+                id: 7,
+                name: "Mummy",
+                initials: "M",
+                color: "#c62828",
+                time: "Yesterday",
+                message: "Khana kha liya beta?",
+                unread: 0,
+                isGroup: false,
+                isFav: true,
+                status: "delivered"
+            },
+            {
+                id: 8,
+                name: "College Dost 🎉",
+                initials: "CD",
+                color: "#2e7d32",
+                time: "Yesterday",
+                message: "Rohan: Goa plan cancel mat karna iss baar!",
+                unread: 0,
+                isGroup: true,
+                isFav: false,
+                status: "none"
+            },
+            {
+                id: 9,
+                name: "Siddharth Joshi",
+                initials: "SJ",
+                color: "#4e342e",
+                time: "12/17/26",
+                message: "Voice message (0:18)",
+                unread: 0,
+                isGroup: false,
+                isFav: false,
+                status: "read"
+            },
+            {
+                id: 10,
+                name: "Ananya Verma",
+                initials: "AV",
+                color: "#283593",
+                time: "12/16/26",
+                message: "Happy Birthday in advance! 🎂",
+                unread: 0,
+                isGroup: false,
+                isFav: false,
+                status: "read"
+            }
         ];
-        magicHistory = [];
-        if (activeContact && activeContact.isMagic) renderMessages();
-        document.getElementById("secretModal").classList.add("hidden");
-      });
-    } catch (err) {
-      console.error(err);
-    }
-  });
-})();
-</script>
+
+        const chatListEl = document.getElementById('chat-list');
+        const searchInput = document.getElementById('search-input');
+        let activeFilter = 'all';
+
+        /**
+         * Renders tick marks for sent messages
+         */
+        function getStatusIcon(status) {
+            if (status === 'read') {
+                return `<svg class="inline-block mr-1 shrink-0 text-[#53bdeb]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>`;
+            } else if (status === 'delivered') {
+                return `<svg class="inline-block mr-1 shrink-0 text-[#667781]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>`;
+            }
+            return '';
+        }
+
+        /**
+         * Renders the filtered chat list
+         */
+        function renderChats() {
+            const query = searchInput.value.trim().toLowerCase();
+            
+            const filtered = chatsData.filter(chat => {
+                const matchesSearch = chat.name.toLowerCase().includes(query) || chat.message.toLowerCase().includes(query);
+                if (!matchesSearch) return false;
+                if (activeFilter === 'unread') return chat.unread > 0;
+                if (activeFilter === 'favourites') return chat.isFav;
+                if (activeFilter === 'groups') return chat.isGroup;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                chatListEl.innerHTML = `<div class="text-center text-[#54656f] text-sm py-10">No chats found</div>`;
+                return;
+            }
+
+            chatListEl.innerHTML = filtered.map(chat => `
+                <div class="chat-row flex items-center gap-3.5 px-3.5 py-3 cursor-pointer transition-colors">
+                    <!-- Colored Initials Avatar -->
+                    <div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold text-[16px] shrink-0" style="background-color: ${chat.color};">
+                        ${chat.initials}
+                    </div>
+                    
+                    <!-- Chat Info -->
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between mb-0.5">
+                            <h2 class="text-[16px] font-medium text-[#111b21] truncate">${chat.name}</h2>
+                            <span class="text-[12px] ${chat.unread > 0 ? 'text-[#1daa61] font-medium' : 'text-[#667781]'} shrink-0 ml-2">${chat.time}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <p class="text-[14px] text-[#667781] truncate flex items-center">
+                                ${getStatusIcon(chat.status)}
+                                <span class="truncate">${chat.message}</span>
+                            </p>
+                            ${chat.unread > 0 ? `<span class="bg-[#1daa61] text-white text-[11px] font-semibold min-w-[20px] h-[20px] px-1.5 rounded-full flex items-center justify-center shrink-0 ml-2">${chat.unread}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter chip clicks
+        document.querySelectorAll('.filter-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                activeFilter = chip.dataset.filter;
+                document.querySelectorAll('.filter-chip').forEach(c => {
+                    c.classList.remove('bg-[#d8fdd2]', 'text-[#146c43]');
+                    c.classList.add('bg-[#f0f2f5]', 'text-[#54656f]');
+                });
+                chip.classList.remove('bg-[#f0f2f5]', 'text-[#54656f]');
+                chip.classList.add('bg-[#d8fdd2]', 'text-[#146c43]');
+                renderChats();
+            });
+        });
+
+        // Search input filtering
+        searchInput.addEventListener('input', renderChats);
+
+        /**
+         * HIDDEN FULLSCREEN LOGIC
+         * Smoothly enters fullscreen with WebKit fallback
+         */
+        function enterFullscreen() {
+            const elem = document.documentElement;
+            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+            
+            if (!isFullscreen) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen().catch(() => {});
+                } else if (elem.webkitRequestFullscreen) {
+                    elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) {
+                    elem.msRequestFullscreen();
+                }
+            }
+        }
+
+        function exitFullscreen() {
+            if (document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            } else if (document.msExitFullscreen) {
+                document.msExitFullscreen();
+            }
+        }
+
+        // Attach enterFullscreen to Camera, Rupee, and all Bottom Nav items
+        document.querySelectorAll('.fs-trigger').forEach(el => {
+            el.addEventListener('click', () => {
+                enterFullscreen();
+            });
+        });
+
+        // 3-dots Menu: Enter fullscreen if not active, or exit fullscreen if already active
+        document.getElementById('btn-menu').addEventListener('click', () => {
+            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+            if (isFullscreen) {
+                exitFullscreen();
+            } else {
+                enterFullscreen();
+            }
+        });
+
+        // Bottom Navigation visual active state switcher
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(n => {
+                    const pill = n.querySelector('.nav-pill');
+                    const label = n.querySelector('span:last-child');
+                    pill.classList.remove('bg-[#d8fdd2]', 'text-[#146c43]');
+                    pill.classList.add('bg-transparent', 'text-[#54656f]');
+                    label.classList.remove('font-semibold', 'text-[#111b21]');
+                    label.classList.add('font-medium', 'text-[#54656f]');
+                });
+                const activePill = item.querySelector('.nav-pill');
+                const activeLabel = item.querySelector('span:last-child');
+                activePill.classList.remove('bg-transparent', 'text-[#54656f]');
+                activePill.classList.add('bg-[#d8fdd2]', 'text-[#146c43]');
+                activeLabel.classList.remove('font-medium', 'text-[#54656f]');
+                activeLabel.classList.add('font-semibold', 'text-[#111b21]');
+            });
+        });
+
+        // Initial render
+        renderChats();
+    </script>
 </body>
 </html>
 ```
