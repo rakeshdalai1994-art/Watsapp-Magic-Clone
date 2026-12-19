@@ -175,7 +175,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "wa_real_chats_v12";
+    const STORAGE_KEY = "wa_real_chats_v13_perfect";
     const ENDPOINT_KEY = "lifeline_ai_endpoint";
 
     function toggleFullScreen() {
@@ -190,8 +190,8 @@
         name: "My Lifeline",
         initials: "ML",
         color: "#D81B60",
-        last: "Ok",
-        time: "1:07 PM",
+        last: "Hi",
+        time: "5:29 PM",
         unread: 0,
         msgs: [
           { from: "out", text: "❤️", time: "7:33 AM" },
@@ -235,7 +235,9 @@
           { from: "in", text: "Tame kerebelu phn katideicha", time: "1:00 PM" },
           { from: "in", text: "Mu dhariki rakhichi", time: "1:01 PM" },
           { from: "in", text: "Mu suaki call karuchi", time: "1:06 PM" },
-          { from: "out", text: "Ok", time: "1:07 PM" }
+          { from: "out", text: "Ok", time: "1:07 PM" },
+          { from: "out", text: "Hi", time: "5:29 PM" },
+          { from: "in", text: "Thik achhi, khusi re ruha ❤️", time: "5:29 PM" }
         ]
       },
       { id: "mmr", name: "🇮🇳🚆 MMR signal 🚆🇮🇳", initials: "MS", color: "#2E7D32", last: "~ 😊: Congratulations Ganesh 🎉", time: "1:36 PM", unread: 2, msgs: [] },
@@ -260,7 +262,6 @@
 
     let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultChats;
     let activeChatId = null;
-    const recentReplies = [];
 
     function saveChats() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
@@ -339,46 +340,24 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function pickReply(pool) {
-      const fresh = pool.filter(r => !recentReplies.includes(r));
-      const list = fresh.length ? fresh : pool;
-      const chosen = list[Math.floor(Math.random() * list.length)];
-      recentReplies.push(chosen);
-      if (recentReplies.length > 8) recentReplies.shift();
-      return chosen;
-    }
-
-    function naturalWifeFallback(text) {
+    function getContextualReply(text, history) {
       const t = text.toLowerCase().trim();
-      if (t.includes("krishna") || t.includes("babu") || t.includes("chua")) {
-        return pickReply([
-          "Chua abhi yahin khel raha hai 😊",
-          "Mast hai, tumhare baare me pooch raha tha."
-        ]);
+      if (t === "hi" || t === "hello" || t === "hii" || t === "hy" || t === "good morning" || t === "gm") {
+        return "Haan ji, bolo. Sab theek?";
       }
-      if (t.includes("lunch") || t.includes("khana") || t.includes("kha")) {
-        return pickReply([
-          "Hn ho gaya, tum khaila ki?",
-          "Bas thoda bacha hai, bhookh lagichi?"
-        ]);
+      if (t.includes("kaha") || t.includes("where")) {
+        return "Ghar pe hi hu. Kyu, koi kaam tha kya?";
       }
-      if (t.includes("good morning") || t.includes("gm")) {
-        return pickReply([
-          "Good morning baby 😘 chai pila ki?",
-          "Subah-subah yaad aa gala 😊"
-        ]);
+      if (t.includes("kab") || t.includes("when")) {
+        return "Jaise hi free hoti hu, batati hu.";
       }
-      if (t.endsWith("?") || t.includes("kya") || t.includes("kn") || t.includes("kemiti")) {
-        return pickReply([
-          "Kichi nahi, tum ku wait karuthili.",
-          "Buja nahi, au tk clear kahiba?"
-        ]);
+      if (t.includes("khana") || t.includes("lunch") || t.includes("dinner")) {
+        return "Haan, ho gaya. Tumne time pe khaya na?";
       }
-      return pickReply([
-        "Hn baby, sunuchi.",
-        "Achha, pare phn karibi.",
-        "Thik achhi, khusi re ruha ❤️"
-      ]);
+      if (t.endsWith("?") || t.length < 15) {
+        return "Hmm... is baare me aram se baat karte hain ghar aake. Aur batao?";
+      }
+      return "Accha... lekin aisa kyu bol rahe ho? Sab theek to hai na?";
     }
 
     async function generateLifelineReply(text, history) {
@@ -386,13 +365,13 @@
       if (endpoint) {
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 5000);
+          const timer = setTimeout(() => controller.abort(), 4000);
           const res = await fetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             signal: controller.signal,
             body: JSON.stringify({
-              system: "Reply like a caring, realistic wife on WhatsApp in short Odia-Hinglish/Hindi/English (2-10 words). Ask a short clarifying question if unclear. Never repeat robotic templates.",
+              system: "Reply like a caring, realistic wife on WhatsApp in short Odia-Hinglish/Hindi/English. Be conversational and concise.",
               history: history.filter(m => m.type !== "date").slice(-8),
               message: text
             })
@@ -402,17 +381,19 @@
           if (data && data.reply) return data.reply;
         } catch (_) {}
       }
-      return naturalWifeFallback(text);
+      return getContextualReply(text, history);
     }
 
     function sendMessage() {
       const inp = document.getElementById("msgInput");
       const text = inp.value.trim();
       if (!text || !activeChatId) return;
+
       const targetId = activeChatId;
       const c = chats.find(x => x.id === targetId);
       const historySnapshot = [...c.msgs];
       const t = nowTime();
+
       c.msgs.push({ from: "out", text, time: t });
       c.last = text;
       c.time = t;
@@ -424,11 +405,12 @@
       if (targetId === "lifeline") {
         const statusEl = document.getElementById("cvStatus");
         if (activeChatId === "lifeline") statusEl.textContent = "online";
-        const readPause = 700 + Math.floor(Math.random() * 500);
+
+        const readPause = 900 + Math.floor(Math.random() * 600);
         setTimeout(async () => {
           if (activeChatId === "lifeline") statusEl.textContent = "typing...";
           const reply = await generateLifelineReply(text, historySnapshot);
-          const typingMs = Math.min(2800, Math.max(1100, reply.length * 45));
+          const typingMs = Math.min(2500, Math.max(1200, reply.length * 50));
           setTimeout(() => {
             const rt = nowTime();
             c.msgs.push({ from: "in", text: reply, time: rt });
@@ -468,6 +450,8 @@
       if (!val || activeChatId !== "lifeline") return;
       saveEndpoint();
       document.getElementById("revealInput").value = "";
+      closeSecretModal();
+
       const statusEl = document.getElementById("cvStatus");
       statusEl.textContent = "online";
       setTimeout(() => {
@@ -475,7 +459,7 @@
         setTimeout(() => {
           const c = chats.find(x => x.id === "lifeline");
           const rt = nowTime();
-          const msg = `Mate laguchi... ${val}! 😉`;
+          const msg = `${val}`;
           c.msgs.push({ from: "in", text: msg, time: rt });
           c.last = msg;
           c.time = rt;
